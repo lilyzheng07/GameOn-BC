@@ -255,3 +255,48 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .player-list { grid-template-columns: 1fr; }
   .toast { bottom: 5.5rem; }
 }
+
+/* Host + My games */
+.host-heading { margin-bottom: 1.25rem; }
+.host-heading h1 { font-size: 2rem; letter-spacing: -0.02em; margin: 0.2rem 0 0.45rem; }
+.host-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 370px); gap: 1.25rem; align-items: start; }
+.host-form { display: grid; gap: 1.25rem; }
+.host-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.host-form legend, .host-field > label { display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.55rem; }
+.host-field-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+.host-player-fields { grid-template-columns: repeat(2, 1fr); }
+.host-field input, .host-field select, .host-field textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); padding: 0.7rem 0.75rem; font: inherit; }
+.host-field textarea { resize: vertical; line-height: 1.45; }
+.host-field input:focus, .host-field select:focus, .host-field textarea:focus { outline: 3px solid var(--gold-soft); border-color: var(--maroon); }
+.host-sport-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.host-option, .host-vibe { border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.host-option { border-radius: 999px; padding: 0.5rem 0.75rem; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 600; }
+.host-option:hover, .host-vibe:hover { border-color: var(--maroon); }
+.host-option.selected, .host-vibe.selected { border-color: var(--maroon); background: var(--maroon-soft); color: var(--maroon); }
+.host-option:focus-visible, .host-vibe:focus-visible, .host-check input:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+.host-vibe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; }
+.host-vibe { border-radius: 12px; text-align: left; padding: 0.8rem; display: grid; gap: 0.35rem; }
+.host-vibe strong { font-size: 0.92rem; }
+.host-vibe span { color: var(--ink-2); font-size: 0.78rem; line-height: 1.4; }
+.host-vibe.selected span { color: var(--maroon-dark); }
+.field-error { color: var(--maroon); font-size: 0.78rem; line-height: 1.35; margin-top: 0.35rem; }
+.host-check { display: flex; align-items: flex-start; gap: 0.6rem; color: var(--ink-2); cursor: pointer; }
+.host-check input { accent-color: var(--maroon); width: 17px; height: 17px; margin-top: 0.1rem; }
+.host-check span { display: grid; gap: 0.15rem; font-size: 0.9rem; }
+.host-check small { color: var(--muted); font-size: 0.8rem; }
+.host-submit { margin-top: 0.1rem; }
+.host-preview { position: sticky; top: 84px; display: grid; gap: 0.75rem; }
+.host-preview-heading { display: grid; gap: 0.25rem; }
+.host-preview-heading h2 { font-size: 1.1rem; }
+.host-preview .game-card { cursor: default; }
+.host-preview .game-card:hover, .host-preview .game-card:focus-visible { transform: none; border-color: var(--line); box-shadow: var(--shadow); }
+
+@media (max-width: 820px) {
+  .host-layout { grid-template-columns: 1fr; }
+  .host-preview { position: static; }
+}
+
+@media (max-width: 560px) {
+  .host-field-grid, .host-player-fields, .host-vibe-grid { grid-template-columns: 1fr; }
+  .host-heading h1 { font-size: 1.55rem; }
+}

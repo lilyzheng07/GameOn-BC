@@ -3,7 +3,7 @@
 Stack: React + Vite, plain CSS (`src/index.css`), no backend. All data lives in
 `src/data/initialStore.json` and is managed by one store (`src/store/GameContext.jsx`).
 
-## Lenor: data, shell, Find games, Game details (done)
+## Vansh: data, shell, Find games, Game details (done)
 
 | Area | Files |
 | --- | --- |

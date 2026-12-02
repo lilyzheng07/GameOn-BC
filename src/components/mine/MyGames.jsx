@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useGames } from "../../store/GameContext";
 import { confirmDeadline, formatTime, gameStatus, playersNeeded } from "../../store/gameUtils";
 import GameCard from "../find/GameCard";
@@ -44,7 +45,8 @@ function Section({ title, games, emptyMessage, onOpenGame }) {
 
 export default function MyGames({ onOpenGame, onNavigate }) {
   const { games, currentUser } = useGames();
-  const upcoming = games.filter(game => game.startsAt > Date.now());
+  const [now] = useState(() => Date.now());
+  const upcoming = games.filter(game => game.startsAt > now);
   const associated = upcoming.filter(game => (
     game.hostId === currentUser.id ||
     game.playerIds.includes(currentUser.id) ||

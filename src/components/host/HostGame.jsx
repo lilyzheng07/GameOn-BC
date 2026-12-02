@@ -35,6 +35,8 @@ export default function HostGame({ onOpenGame }) {
   const { sportList, vibeList, locationList, currentUser, hostGame, notify } = useGames();
   const [form, setForm] = useState(() => initialForm(sportList));
   const [errors, setErrors] = useState({});
+  const [previewNow] = useState(() => Date.now());
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
 
   const update = (field, value) => {
     setForm(current => ({ ...current, [field]: value }));
@@ -47,7 +49,7 @@ export default function HostGame({ onOpenGame }) {
     title: form.title.trim() || "Your game title",
     locationId: form.locationId || locationList[0]?.id,
     hostId: currentUser.id,
-    startsAt: form.date && form.time ? localTimestamp(form.date, form.time) : Date.now() + 86400000,
+    startsAt: form.date && form.time ? localTimestamp(form.date, form.time) : previewNow + 86400000,
     durationMins: Number(form.duration) > 0 ? Number(form.duration) : 60,
     vibeId: form.vibeId || vibeList[0]?.id,
     vibeNote: form.vibeNote.trim() || "Add a note about what players can expect.",
@@ -56,7 +58,7 @@ export default function HostGame({ onOpenGame }) {
     playerIds: [currentUser.id],
     waitlistIds: [],
     newcomersWelcome: form.newcomersWelcome,
-  }), [currentUser.id, form, locationList, sportList, vibeList]);
+  }), [currentUser.id, form, locationList, previewNow, sportList, vibeList]);
 
   const validate = () => {
     const nextErrors = {};
@@ -147,7 +149,7 @@ export default function HostGame({ onOpenGame }) {
           <div className="host-field-grid">
             <div className="host-field">
               <label htmlFor="game-date">Date</label>
-              <input id="game-date" type="date" min={new Date().toISOString().slice(0, 10)} value={form.date} onChange={e => update("date", e.target.value)} />
+              <input id="game-date" type="date" min={today} value={form.date} onChange={e => update("date", e.target.value)} />
               {error("date")}
             </div>
             <div className="host-field">

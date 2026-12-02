@@ -1,0 +1,492 @@
+{
+  "currentUserId": "u01",
+  "sports": [
+    {
+      "id": "volleyball",
+      "name": "Volleyball",
+      "emoji": "🏐"
+    },
+    {
+      "id": "basketball",
+      "name": "Basketball",
+      "emoji": "🏀"
+    },
+    {
+      "id": "soccer",
+      "name": "Soccer",
+      "emoji": "⚽"
+    },
+    {
+      "id": "tennis",
+      "name": "Tennis",
+      "emoji": "🎾"
+    },
+    {
+      "id": "badminton",
+      "name": "Badminton",
+      "emoji": "🏸"
+    },
+    {
+      "id": "table-tennis",
+      "name": "Table tennis",
+      "emoji": "🏓"
+    }
+  ],
+  "vibes": [
+    {
+      "id": "chill",
+      "label": "Chill",
+      "description": "Rotate partners, mistakes welcome, nobody keeps score seriously."
+    },
+    {
+      "id": "balanced",
+      "label": "Balanced",
+      "description": "Play hard but keep it friendly. Teams balanced on arrival."
+    },
+    {
+      "id": "competitive",
+      "label": "Competitive",
+      "description": "Proper matches for players with club or team experience."
+    }
+  ],
+  "locations": [
+    {
+      "id": "l01",
+      "name": "Connell Rec Center",
+      "spot": "Court 1",
+      "area": "Lower Campus"
+    },
+    {
+      "id": "l02",
+      "name": "Connell Rec Center",
+      "spot": "Court 3",
+      "area": "Lower Campus"
+    },
+    {
+      "id": "l03",
+      "name": "Connell Rec Center",
+      "spot": "Court 4",
+      "area": "Lower Campus"
+    },
+    {
+      "id": "l04",
+      "name": "Connell Rec Center",
+      "spot": "Table Tennis Room",
+      "area": "Lower Campus"
+    },
+    {
+      "id": "l05",
+      "name": "Rec Center Tennis Courts",
+      "spot": "Courts 2 & 3",
+      "area": "Lower Campus"
+    },
+    {
+      "id": "l06",
+      "name": "Shea Field",
+      "spot": "Full field",
+      "area": "Lower Campus"
+    }
+  ],
+  "users": [
+    {
+      "id": "u01",
+      "name": "Sam Carter",
+      "year": "Sophomore",
+      "home": "Boston, USA",
+      "gamesPlayed": 3
+    },
+    {
+      "id": "u02",
+      "name": "Daniel Kim",
+      "year": "Junior",
+      "home": "Seoul, South Korea",
+      "gamesPlayed": 24
+    },
+    {
+      "id": "u03",
+      "name": "Priya Shah",
+      "year": "Exchange",
+      "home": "Mumbai, India",
+      "gamesPlayed": 2
+    },
+    {
+      "id": "u04",
+      "name": "Lucas Moreau",
+      "year": "Exchange",
+      "home": "Lyon, France",
+      "gamesPlayed": 0
+    },
+    {
+      "id": "u05",
+      "name": "Hannah Lee",
+      "year": "Senior",
+      "home": "Chicago, USA",
+      "gamesPlayed": 15
+    },
+    {
+      "id": "u06",
+      "name": "Mateo Garcia",
+      "year": "Junior",
+      "home": "Madrid, Spain",
+      "gamesPlayed": 31
+    },
+    {
+      "id": "u07",
+      "name": "Aiden Murphy",
+      "year": "Freshman",
+      "home": "Dublin, Ireland",
+      "gamesPlayed": 5
+    },
+    {
+      "id": "u08",
+      "name": "Emma Walsh",
+      "year": "Sophomore",
+      "home": "Worcester, USA",
+      "gamesPlayed": 9
+    },
+    {
+      "id": "u09",
+      "name": "Kenji Tanaka",
+      "year": "Exchange",
+      "home": "Osaka, Japan",
+      "gamesPlayed": 0
+    },
+    {
+      "id": "u10",
+      "name": "Grace Okafor",
+      "year": "Senior",
+      "home": "Lagos, Nigeria",
+      "gamesPlayed": 12
+    },
+    {
+      "id": "u11",
+      "name": "Sofia Rossi",
+      "year": "Exchange",
+      "home": "Milan, Italy",
+      "gamesPlayed": 7
+    },
+    {
+      "id": "u12",
+      "name": "Yuna Choi",
+      "year": "Junior",
+      "home": "Busan, South Korea",
+      "gamesPlayed": 1
+    },
+    {
+      "id": "u13",
+      "name": "Ben Carter",
+      "year": "Freshman",
+      "home": "Portland, USA",
+      "gamesPlayed": 4
+    },
+    {
+      "id": "u14",
+      "name": "Owen Byrne",
+      "year": "Senior",
+      "home": "Cork, Ireland",
+      "gamesPlayed": 40
+    },
+    {
+      "id": "u15",
+      "name": "Arjun Mehta",
+      "year": "Graduate",
+      "home": "Delhi, India",
+      "gamesPlayed": 18
+    },
+    {
+      "id": "u16",
+      "name": "Chen Wei",
+      "year": "Exchange",
+      "home": "Shanghai, China",
+      "gamesPlayed": 6
+    },
+    {
+      "id": "u17",
+      "name": "Marcus Allen",
+      "year": "Junior",
+      "home": "Atlanta, USA",
+      "gamesPlayed": 27
+    },
+    {
+      "id": "u18",
+      "name": "Jake Rivera",
+      "year": "Sophomore",
+      "home": "Miami, USA",
+      "gamesPlayed": 11
+    },
+    {
+      "id": "u19",
+      "name": "Tom Becker",
+      "year": "Exchange",
+      "home": "Munich, Germany",
+      "gamesPlayed": 3
+    },
+    {
+      "id": "u20",
+      "name": "Ali Hassan",
+      "year": "Graduate",
+      "home": "Cairo, Egypt",
+      "gamesPlayed": 8
+    },
+    {
+      "id": "u21",
+      "name": "Noah Brooks",
+      "year": "Freshman",
+      "home": "Denver, USA",
+      "gamesPlayed": 0
+    },
+    {
+      "id": "u22",
+      "name": "Leo Santos",
+      "year": "Exchange",
+      "home": "São Paulo, Brazil",
+      "gamesPlayed": 5
+    },
+    {
+      "id": "u23",
+      "name": "Ella Novak",
+      "year": "Sophomore",
+      "home": "Prague, Czechia",
+      "gamesPlayed": 2
+    },
+    {
+      "id": "u24",
+      "name": "Luca Bianchi",
+      "year": "Exchange",
+      "home": "Turin, Italy",
+      "gamesPlayed": 14
+    },
+    {
+      "id": "u25",
+      "name": "Felix Wagner",
+      "year": "Exchange",
+      "home": "Vienna, Austria",
+      "gamesPlayed": 9
+    },
+    {
+      "id": "u26",
+      "name": "Sara Lindqvist",
+      "year": "Exchange",
+      "home": "Stockholm, Sweden",
+      "gamesPlayed": 1
+    },
+    {
+      "id": "u27",
+      "name": "Diego Torres",
+      "year": "Senior",
+      "home": "Bogotá, Colombia",
+      "gamesPlayed": 22
+    },
+    {
+      "id": "u28",
+      "name": "Nina Petrova",
+      "year": "Graduate",
+      "home": "Sofia, Bulgaria",
+      "gamesPlayed": 0
+    },
+    {
+      "id": "u29",
+      "name": "Mei Lin",
+      "year": "Exchange",
+      "home": "Singapore",
+      "gamesPlayed": 10
+    },
+    {
+      "id": "u30",
+      "name": "Ravi Kumar",
+      "year": "Graduate",
+      "home": "Chennai, India",
+      "gamesPlayed": 0
+    }
+  ],
+  "games": [
+    {
+      "id": "g01",
+      "sportId": "tennis",
+      "title": "After-class doubles",
+      "locationId": "l05",
+      "dayOffset": 1,
+      "time": "17:30",
+      "startsInMinutes": 75,
+      "hostId": "u11",
+      "durationMins": 60,
+      "vibeId": "chill",
+      "vibeNote": "Slow rallies, swap partners after each set. I just want a fun hour after a long day of classes.",
+      "minPlayers": 4,
+      "maxPlayers": 4,
+      "playerIds": [
+        "u11",
+        "u12",
+        "u13"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "g02",
+      "sportId": "badminton",
+      "title": "Casual doubles night",
+      "locationId": "l03",
+      "dayOffset": 1,
+      "time": "19:30",
+      "startsInMinutes": 105,
+      "hostId": "u29",
+      "durationMins": 60,
+      "vibeId": "chill",
+      "vibeNote": "Casual doubles, happy to explain the rules if you are new. Rackets and shuttles provided.",
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "playerIds": [
+        "u29",
+        "u30"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "g03",
+      "sportId": "basketball",
+      "title": "3v3 run",
+      "locationId": "l01",
+      "dayOffset": 0,
+      "time": "21:00",
+      "hostId": "u17",
+      "durationMins": 60,
+      "vibeId": "balanced",
+      "vibeNote": "Play hard but keep it friendly. Teams picked fairly when we arrive, winners stay on.",
+      "minPlayers": 6,
+      "maxPlayers": 6,
+      "playerIds": [
+        "u17",
+        "u18",
+        "u19",
+        "u20",
+        "u21",
+        "u22"
+      ],
+      "waitlistIds": [
+        "u23"
+      ],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "g04",
+      "sportId": "table-tennis",
+      "title": "Winner stays on",
+      "locationId": "l04",
+      "dayOffset": 1,
+      "time": "20:00",
+      "hostId": "u14",
+      "durationMins": 90,
+      "vibeId": "competitive",
+      "vibeNote": "Most of us played for a club back home. Best of five, winner stays on the table.",
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "playerIds": [
+        "u14",
+        "u15",
+        "u16"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": false
+    },
+    {
+      "id": "g05",
+      "sportId": "soccer",
+      "title": "Saturday 7-a-side",
+      "locationId": "l06",
+      "dayOffset": 3,
+      "time": "10:00",
+      "hostId": "u06",
+      "durationMins": 120,
+      "vibeId": "balanced",
+      "vibeNote": "Mixed levels. We balance teams at the start and sub everyone in evenly. Bring a dark and a light shirt.",
+      "minPlayers": 10,
+      "maxPlayers": 14,
+      "playerIds": [
+        "u06",
+        "u24",
+        "u25",
+        "u26",
+        "u27",
+        "u28",
+        "u20"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "g06",
+      "sportId": "volleyball",
+      "title": "Sunday volleyball",
+      "locationId": "l02",
+      "dayOffset": 4,
+      "time": "14:00",
+      "hostId": "u02",
+      "durationMins": 120,
+      "vibeId": "chill",
+      "vibeNote": "We rotate teams every set. Mistakes welcome, nobody keeps score seriously. A regular group, but new faces always join.",
+      "minPlayers": 8,
+      "maxPlayers": 12,
+      "playerIds": [
+        "u02",
+        "u03",
+        "u04",
+        "u05",
+        "u06",
+        "u07",
+        "u08",
+        "u09",
+        "u10"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "g07",
+      "sportId": "basketball",
+      "title": "Morning shootaround",
+      "locationId": "l01",
+      "dayOffset": 1,
+      "time": "08:00",
+      "hostId": "u07",
+      "durationMins": 60,
+      "vibeId": "chill",
+      "vibeNote": "Easy half-court before class. Shooting games if we are short, 2v2 if not.",
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "playerIds": [
+        "u07",
+        "u13"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "g08",
+      "sportId": "volleyball",
+      "title": "Competitive 6s",
+      "locationId": "l02",
+      "dayOffset": 2,
+      "time": "18:30",
+      "hostId": "u10",
+      "durationMins": 90,
+      "vibeId": "competitive",
+      "vibeNote": "Full 6v6 with proper rotations. Looking for people who have played on a team before.",
+      "minPlayers": 12,
+      "maxPlayers": 14,
+      "playerIds": [
+        "u10",
+        "u05",
+        "u02",
+        "u15",
+        "u17",
+        "u27",
+        "u14",
+        "u24"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": false
+    }
+  ]
+}

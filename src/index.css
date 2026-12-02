@@ -300,3 +300,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .host-field-grid, .host-player-fields, .host-vibe-grid { grid-template-columns: 1fr; }
   .host-heading h1 { font-size: 1.55rem; }
 }
+
+.mine-heading { margin-bottom: 1.25rem; }
+.mine-heading h1 { font-size: 2rem; letter-spacing: -0.02em; margin: 0.2rem 0 0.45rem; }
+.updates-panel { margin-bottom: 1.5rem; }
+.updates-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.updates-list li { display: flex; align-items: flex-start; gap: 0.65rem; color: var(--ink-2); font-size: 0.9rem; line-height: 1.4; }
+.update-dot { width: 21px; height: 21px; flex: 0 0 21px; display: grid; place-items: center; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 0.72rem; font-weight: 800; }
+.mine-sections { display: grid; gap: 1.75rem; }
+.mine-section { display: grid; gap: 0.75rem; }
+.mine-section-heading { display: flex; align-items: center; gap: 0.55rem; }
+.mine-section-heading h2 { font-size: 1.15rem; }
+.mine-section-heading > .small { background: var(--grey-soft); border-radius: 999px; padding: 0.15rem 0.5rem; min-width: 1.6rem; text-align: center; }
+.mine-empty { background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; }
+
+@media (max-width: 560px) {
+  .mine-heading h1 { font-size: 1.55rem; }
+}

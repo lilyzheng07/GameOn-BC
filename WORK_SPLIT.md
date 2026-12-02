@@ -15,7 +15,7 @@ Stack: React + Vite, plain CSS (`src/index.css`), no backend. All data lives in
 | Game details | `src/components/detail/GameDetail.jsx`, `PlayerList.jsx`, `JoinPanel.jsx` |
 | Visual design | `src/index.css` (colours, cards, badges, mobile layout) |
 
-## Lily: Host a game, My games, deployment, document
+## Lily: Host a game, My games, deployment, document (done)
 
 ### 1. Host a game (`src/components/host/HostGame.jsx`)
 A form that creates a new game and adds it to the store.

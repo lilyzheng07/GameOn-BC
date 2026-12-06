@@ -1,7 +1,7 @@
 import { useGames } from "../../store/GameContext";
 
 const WHEN = [
-  { id: "soon", label: "Starting soon" },
+  { id: "soon", label: "Next 2 hours" },
   { id: "today", label: "Today" },
   { id: "week", label: "This week" },
 ];
@@ -11,46 +11,44 @@ export default function FilterBar({ filters, onChange }) {
   const set = (key, value) => onChange({ ...filters, [key]: value });
 
   return (
-    <section className="filter-bar" aria-label="Filters">
-      <div className="segmented" role="group" aria-label="When">
+    <section className="filters" aria-label="Filters">
+      <div className="when-tabs" role="group" aria-label="When">
         {WHEN.map(w => (
-          <button key={w.id} className={filters.when === w.id ? "on" : ""} onClick={() => set("when", w.id)}>
+          <button key={w.id} aria-pressed={filters.when === w.id} onClick={() => set("when", w.id)}>
             {w.label}
           </button>
         ))}
       </div>
 
-      <div className="chip-row" role="group" aria-label="Sport">
-        <button className={`chip ${filters.sport === "all" ? "on" : ""}`} onClick={() => set("sport", "all")}>
-          All sports
-        </button>
-        {sportList.map(s => (
-          <button key={s.id} className={`chip ${filters.sport === s.id ? "on" : ""}`} onClick={() => set("sport", s.id)}>
-            <span aria-hidden="true">{s.emoji}</span> {s.name}
+      <div className="filter-row">
+        <div className="chips" role="group" aria-label="Sport">
+          <button className="chip" aria-pressed={filters.sport === "all"} onClick={() => set("sport", "all")}>
+            All sports
           </button>
-        ))}
-      </div>
+          {sportList.map(s => (
+            <button key={s.id} className="chip" aria-pressed={filters.sport === s.id} onClick={() => set("sport", s.id)}>
+              {s.name}
+            </button>
+          ))}
+        </div>
 
-      <div className="chip-row" role="group" aria-label="Vibe">
-        <span className="chip-row-label">Vibe</span>
-        {[{ id: "any", label: "Any" }, ...vibeList].map(v => (
-          <button
-            key={v.id}
-            className={`chip chip-small ${filters.vibe === v.id ? "on" : ""}`}
-            title={v.description}
-            onClick={() => set("vibe", v.id)}
-          >
-            {v.label}
-          </button>
-        ))}
-        <label className="toggle">
-          <input
-            type="checkbox"
-            checked={filters.newcomers}
-            onChange={e => set("newcomers", e.target.checked)}
-          />
-          <span>Newcomers welcome only</span>
-        </label>
+        <div className="chips" role="group" aria-label="Vibe">
+          {[{ id: "any", label: "Any vibe" }, ...vibeList].map(v => (
+            <button
+              key={v.id}
+              className="chip"
+              aria-pressed={filters.vibe === v.id}
+              title={v.description}
+              onClick={() => set("vibe", v.id)}
+            >
+              {v.label}
+            </button>
+          ))}
+          <label className="toggle">
+            <input type="checkbox" checked={filters.newcomers} onChange={e => set("newcomers", e.target.checked)} />
+            Newcomers welcome
+          </label>
+        </div>
       </div>
     </section>
   );

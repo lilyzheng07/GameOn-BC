@@ -3,7 +3,7 @@ import {
   formatDeadline, gameStatus, isConfirmed, isFull, isOpen, playersNeeded, spotsLeft,
 } from "../../store/gameUtils";
 import { downloadIcs } from "../../store/calendar";
-import { CapacityBar, StatusBadge } from "../common/Badges";
+import { SlotPips, StatusBadge } from "../common/Badges";
 
 // The decision panel: is this game happening, and what can I do about it?
 export default function JoinPanel({ game, onNavigate }) {
@@ -61,17 +61,15 @@ export default function JoinPanel({ game, onNavigate }) {
 
   return (
     <aside className="join-panel">
-      <div className="join-status">
-        <StatusBadge game={game} />
-        <span className="muted">{status.detail}</span>
-      </div>
-
       <div className="join-count">
         <strong>{game.playerIds.length}</strong>
-        <span>/ {game.maxPlayers} players</span>
+        <span>of {game.maxPlayers} spots taken</span>
       </div>
-      <CapacityBar game={game} />
-      <p className="muted small">Minimum to go ahead: {game.minPlayers}</p>
+      <SlotPips game={game} size="large" />
+      <p className="join-status">
+        <StatusBadge game={game} />
+        <span className="muted">{status.detail}</span>
+      </p>
 
       <p className="join-explain">{explanation}</p>
 
@@ -124,10 +122,10 @@ export default function JoinPanel({ game, onNavigate }) {
               notify("Calendar file downloaded. Open it to add the game with a 1-hour reminder.");
             }}
           >
-            📅 Add to calendar
+            Add to calendar
           </button>
         )}
-        <button className="btn btn-ghost btn-small" onClick={copyLink}>🔗 Copy link</button>
+        <button className="btn btn-ghost btn-small" onClick={copyLink}>Copy link</button>
       </div>
 
       <p className="muted small center">Free for BC students. Bring your BC ID to the Rec Center.</p>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGames } from "../../store/GameContext";
-import { firstName, greeting, isCancelled, isToday, startsSoon } from "../../store/gameUtils";
+import { firstName, formatDay, greeting, isCancelled, isToday, startsSoon } from "../../store/gameUtils";
 import FilterBar from "./FilterBar";
 import GameCard from "./GameCard";
 
@@ -44,43 +44,60 @@ export default function FindGames({ onOpenGame, onNavigate }) {
   const soonCount = upcoming.filter(g => startsSoon(g)).length;
   const isFiltered = JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS);
 
+  // Group the board by day, like a weekly schedule on the gym door
+  const days = [];
+  for (const g of results) {
+    const label = formatDay(g.startsAt);
+    const last = days.at(-1);
+    if (last && last.label === label) last.games.push(g);
+    else days.push({ label, date: g.startsAt, games: [g] });
+  }
+  const fullDate = ts => new Date(ts).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
   return (
     <main className="page">
-      <section className="hero">
-        <div>
-          <p className="hero-kicker">{greeting()}, {firstName(currentUser.name)}</p>
-          <h1>Find a game that fits your day</h1>
-          <p className="hero-sub">
-            Casual pickup games at Connell Rec Center and Shea Field. See the vibe, who's going,
-            and whether it's actually happening before you walk over.
-          </p>
-        </div>
-        <button className="hero-stat" onClick={() => setFilters({ ...DEFAULT_FILTERS, when: "soon" })}>
-          <strong>{soonCount}</strong>
-          <span>game{soonCount === 1 ? "" : "s"} starting in the next 2 hours</span>
-        </button>
+      <section className="intro">
+        <p className="hello">{greeting()}, {firstName(currentUser.name)}</p>
+        <h1>Pickup at the Rec</h1>
+        <p className="intro-sub">
+          {soonCount > 0 ? (
+            <>
+              {soonCount} game{soonCount === 1 ? " starts" : "s start"} in the next 2 hours.{" "}
+              <button className="link-button" onClick={() => setFilters({ ...DEFAULT_FILTERS, when: "soon" })}>
+                Show {soonCount === 1 ? "it" : "them"}
+              </button>
+            </>
+          ) : (
+            "Nothing starts in the next 2 hours. Here's the rest of the week."
+          )}
+        </p>
       </section>
 
       <FilterBar filters={filters} onChange={setFilters} />
 
       <div className="results-head">
-        <p>
-          <strong>{results.length}</strong> game{results.length === 1 ? "" : "s"} found
-        </p>
+        <p>{results.length} game{results.length === 1 ? "" : "s"}</p>
         {isFiltered && (
           <button className="link-button" onClick={() => setFilters(DEFAULT_FILTERS)}>Clear filters</button>
         )}
       </div>
 
-      {results.length > 0 ? (
-        <div className="card-grid">
-          {results.map(g => <GameCard key={g.id} game={g} onOpen={onOpenGame} />)}
-        </div>
+      {days.length > 0 ? (
+        days.map(day => (
+          <section className="day" key={day.label}>
+            <h2 className="day-head">
+              {day.label}
+              {(day.label === "Today" || day.label === "Tomorrow") && <span>{fullDate(day.date)}</span>}
+            </h2>
+            <div className="board">
+              {day.games.map(g => <GameCard key={g.id} game={g} onOpen={onOpenGame} showDay={false} />)}
+            </div>
+          </section>
+        ))
       ) : (
         <div className="empty">
-          <p className="empty-emoji">🏟️</p>
-          <h2>No games match right now</h2>
-          <p>Try another sport or time, or start one yourself. Others will see it straight away.</p>
+          <h2>No games match</h2>
+          <p>Try another sport or time, or start one yourself. Other students see it straight away.</p>
           <button className="btn btn-primary" onClick={() => onNavigate("host")}>Host a game</button>
         </div>
       )}

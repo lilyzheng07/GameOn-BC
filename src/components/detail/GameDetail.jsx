@@ -1,5 +1,5 @@
 import { useGames } from "../../store/GameContext";
-import { countdown, formatWhen, gameStatus } from "../../store/gameUtils";
+import { countdown, formatDay, formatTime, gameEnd, gameStatus } from "../../store/gameUtils";
 import Avatar from "../common/Avatar";
 import { NewcomerTag, VibeTag } from "../common/Badges";
 import JoinPanel from "./JoinPanel";
@@ -9,13 +9,14 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
   const { games, sports, vibes, locations, users } = useGames();
   const game = games.find(g => g.id === gameId);
 
-  // The game may have been cancelled while we were looking at it
+  // The game may have been removed, or the link may be wrong
   if (!game) {
     return (
       <main className="page">
         <div className="empty">
           <h2>This game is no longer available</h2>
-          <button className="btn btn-primary" onClick={onBack}>Back to games</button>
+          <p>The host may have cancelled it. Have a look at what else is on this week.</p>
+          <button className="btn btn-primary" onClick={() => onNavigate("find")}>See all games</button>
         </div>
       </main>
     );
@@ -30,45 +31,46 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
 
   return (
     <main className="page">
-      <button className="back" onClick={onBack}>← All games</button>
+      <button className="back" onClick={onBack}>Back</button>
 
-      <section className={`detail-hero sport-${game.sportId}`}>
-        <span className="detail-emoji" aria-hidden="true">{sport.emoji}</span>
-        <div>
-          <p className="detail-sport">{sport.name}</p>
-          <h1>{game.title}</h1>
-          <div className="detail-tags">
-            <VibeTag vibe={vibe} />
-            {game.newcomersWelcome && <NewcomerTag />}
-            {when && status.key !== "cancelled" && <span className="soon-pill">Starts {when}</span>}
+      <section className="detail-head">
+        <p className="detail-sport">
+          {sport.name}
+          <VibeTag vibe={vibe} />
+          {game.newcomersWelcome && <NewcomerTag />}
+        </p>
+        <h1>{game.title}</h1>
+        {when && status.key !== "cancelled" && <p className="detail-soon">Starts {when}</p>}
+
+        <dl className="facts">
+          <div>
+            <dt>When</dt>
+            <dd>
+              {formatDay(game.startsAt)}, {formatTime(game.startsAt)} to {formatTime(gameEnd(game))}
+            </dd>
           </div>
-        </div>
+          <div>
+            <dt>Where</dt>
+            <dd>{place.name}, {place.spot}<span className="fact-sub">{place.area}</span></dd>
+          </div>
+          <div>
+            <dt>Host</dt>
+            <dd className="fact-host">
+              <Avatar name={host.name} size={26} />
+              {host.name}
+            </dd>
+          </div>
+        </dl>
       </section>
 
       <div className="detail-layout">
         <div className="detail-main">
-          <section className="panel facts">
-            <div className="fact">
-              <span className="fact-icon">🕒</span>
-              <div><p className="fact-label">When</p><p>{formatWhen(game)}</p></div>
-            </div>
-            <div className="fact">
-              <span className="fact-icon">📍</span>
-              <div><p className="fact-label">Where</p><p>{place.name} · {place.spot}</p><p className="muted small">{place.area}</p></div>
-            </div>
-            <div className="fact">
-              <Avatar name={host.name} size={36} />
-              <div><p className="fact-label">Host</p><p>{host.name}</p><p className="muted small">{host.gamesPlayed} games hosted or played</p></div>
-            </div>
-          </section>
-
-          <section className="panel vibe-panel">
-            <div className="panel-head">
-              <h2>What to expect</h2>
-              <VibeTag vibe={vibe} />
-            </div>
-            <blockquote>"{game.vibeNote}"</blockquote>
-            <p className="muted small">{host.name}, host · {vibe.label} means: {vibe.description}</p>
+          <section className="sheet note">
+            <h2>What to expect</h2>
+            <blockquote>{game.vibeNote}</blockquote>
+            <p className="muted small">
+              {vibe.label} means: {vibe.description}
+            </p>
           </section>
 
           <PlayerList game={game} />

@@ -15,7 +15,7 @@ export default function Footer({ onNavigate }) {
 
   return (
     <footer className="footer">
-      <p>GameOn @ BC · A class prototype. Your changes are saved in this browser only.</p>
+      <p>GameOn is a class prototype. Your changes are saved in this browser only.</p>
       {confirming ? (
         <span className="footer-confirm">
           Undo all your joins and hosted games?

@@ -1,5 +1,6 @@
-// Initials in a coloured circle; the colour is derived from the name so it stays stable.
-const PALETTE = ["#8a1c2b", "#b5832a", "#2f6f6a", "#3d5a99", "#7a4e9c", "#a5522f", "#4f7a32", "#99405f"];
+// Initials in a circle. A small set of muted tones, picked from the name so a
+// person keeps the same colour everywhere without the page turning into confetti.
+const PALETTE = ["#5b6b73", "#7a5c4f", "#4f6a5a", "#5d5a7a", "#7a1f2b", "#6b6253"];
 
 function colourFor(name) {
   let hash = 0;
@@ -13,20 +14,10 @@ export default function Avatar({ name, size = 36 }) {
     <span
       className="avatar"
       title={name}
-      style={{ width: size, height: size, fontSize: size * 0.38, background: colourFor(name) }}
+      aria-hidden="true"
+      style={{ width: size, height: size, fontSize: size * 0.4, background: colourFor(name) }}
     >
       {initials}
-    </span>
-  );
-}
-
-export function AvatarStack({ names, max = 5, size = 28 }) {
-  const shown = names.slice(0, max);
-  const extra = names.length - shown.length;
-  return (
-    <span className="avatar-stack">
-      {shown.map(n => <Avatar key={n} name={n} size={size} />)}
-      {extra > 0 && <span className="avatar avatar-more" style={{ width: size, height: size, fontSize: size * 0.36 }}>+{extra}</span>}
     </span>
   );
 }

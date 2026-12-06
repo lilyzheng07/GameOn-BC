@@ -1,56 +1,62 @@
 import { useGames } from "../../store/GameContext";
-import { countdown, formatWhen, startsSoon } from "../../store/gameUtils";
-import { AvatarStack } from "../common/Avatar";
-import { CapacityBar, NewcomerTag, StatusBadge, VibeTag } from "../common/Badges";
+import { countdown, formatDay, formatTime, gameEnd, gameStatus, startsSoon } from "../../store/gameUtils";
+import { NewcomerTag, SlotPips, StatusBadge, VibeTag } from "../common/Badges";
 
-export default function GameCard({ game, onOpen }) {
-  const { sports, vibes, locations, users, currentUser } = useGames();
+// One line on the board. It lays itself out as a row when there's room and
+// stacks when it's narrow (CSS container query), so the same component works
+// in Find games, My games and the Host preview.
+export default function GameCard({ game, onOpen, showDay = true }) {
+  const { sports, vibes, locations, currentUser } = useGames();
   const sport = sports[game.sportId];
   const place = locations[game.locationId];
   const hosting = game.hostId === currentUser.id;
   const going = game.playerIds.includes(currentUser.id);
   const waiting = game.waitlistIds.includes(currentUser.id);
   const soon = startsSoon(game) && countdown(game.startsAt);
+  const [clock, ampm] = formatTime(game.startsAt).split(" ");
+  const status = gameStatus(game);
+
+  let mine = null;
+  if (hosting) mine = "You're hosting";
+  else if (going) mine = "You're going";
+  else if (waiting) mine = `Waitlist #${game.waitlistIds.indexOf(currentUser.id) + 1}`;
 
   return (
     <article
-      className={`game-card ${going ? "is-going" : ""}`}
+      className={`game ${mine ? "is-mine" : ""} game-${status.key}`}
       onClick={() => onOpen(game.id)}
       onKeyDown={e => e.key === "Enter" && onOpen(game.id)}
       tabIndex={0}
       role="button"
-      aria-label={`${sport.name}: ${game.title}`}
+      aria-label={`${sport.name}, ${game.title}, ${formatDay(game.startsAt)} at ${formatTime(game.startsAt)}`}
     >
-      <div className="card-top">
-        <span className="sport-pill">
-          <span className="sport-emoji" aria-hidden="true">{sport.emoji}</span>
+      <div className="game-time">
+        {showDay && <span className="game-day">{formatDay(game.startsAt)}</span>}
+        <span className="game-clock">{clock}<small>{ampm}</small></span>
+        <span className="game-until">
+          {soon ? <strong>Starts {soon}</strong> : `until ${formatTime(gameEnd(game))}`}
+        </span>
+      </div>
+
+      <div className="game-main">
+        <p className="game-sport">
           {sport.name}
-        </span>
-        <VibeTag vibe={vibes[game.vibeId]} />
+          <VibeTag vibe={vibes[game.vibeId]} />
+        </p>
+        <h3 className="game-title">{game.title}</h3>
+        <p className="game-where">{place.name}, {place.spot}</p>
       </div>
 
-      <h3 className="card-title">{game.title}</h3>
-
-      <p className="card-when">
-        {formatWhen(game)}
-        {soon && <span className="soon-pill">{soon}</span>}
-      </p>
-      <p className="card-where">📍 {place.name} · {place.spot}</p>
-
-      <div className="card-players">
-        <AvatarStack names={game.playerIds.map(id => users[id].name)} />
-        <span className="card-count">
-          <strong>{game.playerIds.length}</strong>/{game.maxPlayers} going
-        </span>
-      </div>
-      <CapacityBar game={game} />
-
-      <div className="card-bottom">
-        <StatusBadge game={game} />
-        {hosting && <span className="mine-tag">★ You're hosting</span>}
-        {going && !hosting && <span className="mine-tag">✓ You're going</span>}
-        {waiting && <span className="mine-tag">On waitlist</span>}
-        {!going && !waiting && game.newcomersWelcome && <NewcomerTag />}
+      <div className="game-slots">
+        <SlotPips game={game} />
+        <p className="game-count">
+          <strong>{game.playerIds.length}</strong> of {game.maxPlayers}
+          <StatusBadge game={game} />
+        </p>
+        <p className="game-flags">
+          {mine && <span className="tag-mine">{mine}</span>}
+          {!mine && game.newcomersWelcome && <NewcomerTag />}
+        </p>
       </div>
     </article>
   );

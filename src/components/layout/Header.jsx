@@ -1,16 +1,23 @@
 import { useGames } from "../../store/GameContext";
 import Avatar from "../common/Avatar";
 
+// Simple line icons (inline SVG, so they look the same on every device, unlike emoji)
+const icons = {
+  find: <path d="M10.5 18a7.5 7.5 0 1 1 5.3-2.2L21 21" />,
+  host: <path d="M12 5v14M5 12h14" />,
+  mine: <path d="M4 7h16v13H4zM4 11h16M9 4v5M15 4v5" />,
+};
+
 const TABS = [
-  { page: "find", label: "Find games", icon: "🔎" },
-  { page: "host", label: "Host a game", icon: "＋" },
-  { page: "mine", label: "My games", icon: "📅" },
+  { page: "find", label: "Find games" },
+  { page: "host", label: "Host a game" },
+  { page: "mine", label: "My games" },
 ];
 
 export default function Header({ page, onNavigate }) {
   const { currentUser, games } = useGames();
   const myCount = games.filter(
-    g => g.playerIds.includes(currentUser.id) || g.waitlistIds.includes(currentUser.id)
+    g => g.startsAt > Date.now() && (g.playerIds.includes(currentUser.id) || g.waitlistIds.includes(currentUser.id))
   ).length;
 
   // Details belongs to the Find tab
@@ -19,27 +26,28 @@ export default function Header({ page, onNavigate }) {
   return (
     <header className="header">
       <div className="header-inner">
-        <button className="brand" onClick={() => onNavigate("find")}>
-          <span className="brand-mark">G</span>
-          <span className="brand-name">GameOn <span>@ BC</span></span>
+        <button className="brand" onClick={() => onNavigate("find")} aria-label="GameOn, back to Find games">
+          <span className="brand-name">GameOn</span>
+          <span className="brand-school">Boston College</span>
         </button>
 
         <nav className="tabs" aria-label="Main">
           {TABS.map(tab => (
             <button
               key={tab.page}
-              className={`tab ${active === tab.page ? "active" : ""}`}
+              className="tab"
+              aria-current={active === tab.page ? "page" : undefined}
               onClick={() => onNavigate(tab.page)}
             >
-              <span className="tab-icon">{tab.icon}</span>
-              <span className="tab-label">{tab.label}</span>
+              <svg className="tab-icon" viewBox="0 0 24 24" aria-hidden="true">{icons[tab.page]}</svg>
+              <span>{tab.label}</span>
               {tab.page === "mine" && myCount > 0 && <span className="tab-count">{myCount}</span>}
             </button>
           ))}
         </nav>
 
         <div className="user-chip">
-          <Avatar name={currentUser.name} size={32} />
+          <Avatar name={currentUser.name} size={30} />
           <span className="user-name">{currentUser.name}</span>
         </div>
       </div>

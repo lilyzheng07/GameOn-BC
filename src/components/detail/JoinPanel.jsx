@@ -3,7 +3,7 @@ import {
   formatDeadline, gameStatus, isConfirmed, isFull, isOpen, playersNeeded, spotsLeft,
 } from "../../store/gameUtils";
 import { downloadIcs } from "../../store/calendar";
-import { SlotPips, StatusBadge } from "../common/Badges";
+import { SlotPips } from "../common/Badges";
 
 // The decision panel: is this game happening, and what can I do about it?
 export default function JoinPanel({ game, onNavigate }) {
@@ -60,16 +60,14 @@ export default function JoinPanel({ game, onNavigate }) {
   };
 
   return (
-    <aside className="join-panel">
+    <aside className="join-panel stripes-deep">
+      {/* Like the Rec screen's FACILITY HOURS: the key word in light gold */}
+      <h2 className="join-title">Player <span>spots</span></h2>
       <div className="join-count">
         <strong>{game.playerIds.length}</strong>
-        <span>of {game.maxPlayers} spots taken</span>
+        <span>of {game.maxPlayers} taken</span>
       </div>
       <SlotPips game={game} size="large" />
-      <p className="join-status">
-        <StatusBadge game={game} />
-        <span className="muted">{status.detail}</span>
-      </p>
 
       <p className="join-explain">{explanation}</p>
 
@@ -128,7 +126,7 @@ export default function JoinPanel({ game, onNavigate }) {
         <button className="btn btn-ghost btn-small" onClick={copyLink}>Copy link</button>
       </div>
 
-      <p className="muted small center">Free for BC students. Bring your BC ID to the Rec Center.</p>
+      <p className="join-foot">Free for BC students. Bring your BC ID to the Rec Center.</p>
     </aside>
   );
 }

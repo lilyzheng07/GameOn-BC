@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGames } from "../../store/GameContext";
-import { firstName, formatDay, greeting, isCancelled, isToday, startsSoon } from "../../store/gameUtils";
+import { formatDay, isCancelled, isToday, startsSoon } from "../../store/gameUtils";
 import FilterBar from "./FilterBar";
 import GameCard from "./GameCard";
 
@@ -17,7 +17,7 @@ function loadFilters() {
 }
 
 export default function FindGames({ onOpenGame, onNavigate }) {
-  const { games, currentUser } = useGames();
+  const { games } = useGames();
   const [filters, setFilters] = useState(loadFilters);
   useEffect(() => {
     try {
@@ -32,14 +32,17 @@ export default function FindGames({ onOpenGame, onNavigate }) {
     .filter(g => g.startsAt > Date.now() && !isCancelled(g))
     .sort((a, b) => a.startsAt - b.startsAt);
 
-  const results = upcoming.filter(g =>
-    (filters.when === "week" ||
-      (filters.when === "today" && isToday(g.startsAt)) ||
-      (filters.when === "soon" && startsSoon(g))) &&
-    (filters.sport === "all" || g.sportId === filters.sport) &&
-    (filters.vibe === "any" || g.vibeId === filters.vibe) &&
-    (!filters.newcomers || g.newcomersWelcome)
-  );
+  const matches = (g, f) =>
+    (f.when === "week" ||
+      (f.when === "today" && isToday(g.startsAt)) ||
+      (f.when === "soon" && startsSoon(g))) &&
+    (f.sport === "all" || g.sportId === f.sport) &&
+    (f.vibe === "any" || g.vibeId === f.vibe) &&
+    (!f.newcomers || g.newcomersWelcome);
+
+  const results = upcoming.filter(g => matches(g, filters));
+  // Lets the filter panel say "Show 3 games" before you apply it
+  const countFor = f => upcoming.filter(g => matches(g, f)).length;
 
   const soonCount = upcoming.filter(g => startsSoon(g)).length;
   const isFiltered = JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS);
@@ -57,8 +60,7 @@ export default function FindGames({ onOpenGame, onNavigate }) {
   return (
     <main className="page">
       <section className="intro">
-        <p className="hello">{greeting()}, {firstName(currentUser.name)}</p>
-        <h1>Pickup at the Rec</h1>
+        <h1>Find a game</h1>
         <p className="intro-sub">
           {soonCount > 0 ? (
             <>
@@ -68,12 +70,12 @@ export default function FindGames({ onOpenGame, onNavigate }) {
               </button>
             </>
           ) : (
-            "Nothing starts in the next 2 hours. Here's the rest of the week."
+            "Every game you can still join this week, by day."
           )}
         </p>
       </section>
 
-      <FilterBar filters={filters} onChange={setFilters} />
+      <FilterBar filters={filters} onChange={setFilters} countFor={countFor} />
 
       <div className="results-head">
         <p>{results.length} game{results.length === 1 ? "" : "s"}</p>
@@ -84,7 +86,7 @@ export default function FindGames({ onOpenGame, onNavigate }) {
 
       {days.length > 0 ? (
         days.map(day => (
-          <section className="day" key={day.label}>
+          <section className={`day ${day.label === "Today" ? "is-today" : ""}`} key={day.label}>
             <h2 className="day-head">
               {day.label}
               {(day.label === "Today" || day.label === "Tomorrow") && <span>{fullDate(day.date)}</span>}

@@ -10,11 +10,12 @@ export default function Footer({ onNavigate }) {
     resetDemo();
     setConfirming(false);
     notify("Demo data reset to the original sample games.");
-    onNavigate("find");
+    onNavigate("home");
   };
 
   return (
-    <footer className="footer">
+    <footer className="footer-wrap stripes-deep">
+      <div className="footer">
       <p>GameOn is a class prototype. Your changes are saved in this browser only.</p>
       {confirming ? (
         <span className="footer-confirm">
@@ -25,6 +26,7 @@ export default function Footer({ onNavigate }) {
       ) : (
         <button className="link-button" onClick={() => setConfirming(true)}>Reset demo data</button>
       )}
+      </div>
     </footer>
   );
 }

@@ -1,17 +1,17 @@
 import { gameStatus } from "../../store/gameUtils";
 
 export function VibeTag({ vibe }) {
-  return <span className={`vibe vibe-${vibe.id}`}>{vibe.label}</span>;
+  return <span className={`tagpill vibe-${vibe.id}`}>{vibe.label}</span>;
 }
 
-// Status as a coloured dot + words, not a filled pill: easier to scan in a list
+// Status as a dot + words in a flat pill, tinted by state
 export function StatusBadge({ game }) {
   const status = gameStatus(game);
-  return <span className={`status status-${status.key}`}>{status.label}</span>;
+  return <span className={`status pill status-${status.key}`}>{status.label}</span>;
 }
 
 export function NewcomerTag() {
-  return <span className="tag-newcomer">Newcomers welcome</span>;
+  return <span className="tagpill">Newcomers welcome</span>;
 }
 
 // One dot per spot, like names on a sign-up sheet. A gap marks the minimum:

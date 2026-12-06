@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
   Tiny hash router: every screen has its own URL, so the browser's Back and
   Forward buttons work and a game can be shared as a link.
 
-    #/            -> Find games
+    #/            -> Home (summary)
+    #/find        -> Find games
     #/game/g03    -> Game details for g03
     #/host        -> Host a game
     #/mine        -> My games
@@ -17,11 +18,12 @@ function parse(hash) {
   if (parts[0] === "game" && parts[1]) return { page: "detail", gameId: parts[1] };
   if (parts[0] === "host") return { page: "host", gameId: null };
   if (parts[0] === "mine") return { page: "mine", gameId: null };
-  return { page: "find", gameId: null };
+  if (parts[0] === "find") return { page: "find", gameId: null };
+  return { page: "home", gameId: null };
 }
 
 const toHash = (page, gameId) =>
-  page === "detail" ? `#/game/${gameId}` : page === "find" ? "#/" : `#/${page}`;
+  page === "detail" ? `#/game/${gameId}` : page === "home" ? "#/" : `#/${page}`;
 
 export function useHashRoute() {
   const [route, setRoute] = useState(() => parse(window.location.hash));

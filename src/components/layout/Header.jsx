@@ -1,5 +1,6 @@
 import { useGames } from "../../store/GameContext";
 import Avatar from "../common/Avatar";
+import lockup from "../../assets/gameon-bc-lockup.png";
 
 // Simple line icons (inline SVG, so they look the same on every device, unlike emoji)
 const icons = {
@@ -24,11 +25,13 @@ export default function Header({ page, onNavigate }) {
   const active = page === "detail" ? "find" : page;
 
   return (
-    <header className="header">
+    <header className="header stripes">
       <div className="header-inner">
-        <button className="brand" onClick={() => onNavigate("find")} aria-label="GameOn, back to Find games">
-          <span className="brand-name">GameOn</span>
-          <span className="brand-school">Boston College</span>
+        {/* Logo plus a small subtitle, like CAMPUS RECREATION / FACILITY HOURS on the Rec screen.
+            The logo uses BC's monogram: a pitch concept, not for public release. */}
+        <button className="brand" onClick={() => onNavigate("home")} aria-label="GameOn home">
+          <img className="brand-logo" src={lockup} alt="" />
+          <span className="brand-sub">Pickup games at the Rec</span>
         </button>
 
         <nav className="tabs" aria-label="Main">

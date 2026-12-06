@@ -4,6 +4,7 @@ import { useHashRoute } from "./store/useHashRoute";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import Toast from "./components/common/Toast";
+import Home from "./components/home/Home";
 import FindGames from "./components/find/FindGames";
 import GameDetail from "./components/detail/GameDetail";
 import HostGame from "./components/host/HostGame";
@@ -25,6 +26,7 @@ export default function App() {
     <GameProvider>
       <Header page={route.page} onNavigate={navigate} />
 
+      {route.page === "home" && <Home onOpenGame={openGame} onNavigate={navigate} />}
       {route.page === "find" && <FindGames onOpenGame={openGame} onNavigate={navigate} />}
       {route.page === "detail" && (
         <GameDetail gameId={route.gameId} onBack={back} onNavigate={navigate} />

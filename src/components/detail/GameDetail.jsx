@@ -1,7 +1,8 @@
 import { useGames } from "../../store/GameContext";
-import { countdown, formatDay, formatTime, gameEnd, gameStatus } from "../../store/gameUtils";
+import { formatDay, formatTime, gameEnd, gameStatus } from "../../store/gameUtils";
 import Avatar from "../common/Avatar";
-import { NewcomerTag, VibeTag } from "../common/Badges";
+import { NewcomerTag, StatusBadge, VibeTag } from "../common/Badges";
+import Countdown from "./Countdown";
 import JoinPanel from "./JoinPanel";
 import PlayerList from "./PlayerList";
 
@@ -26,8 +27,19 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
   const vibe = vibes[game.vibeId];
   const place = locations[game.locationId];
   const host = users[game.hostId];
-  const when = countdown(game.startsAt);
   const status = gameStatus(game);
+
+  // One plain sentence under the big status word, like the Rec screen's
+  // "The Margot Connell Recreation Center is currently open."
+  const taken = `${game.playerIds.length} of ${game.maxPlayers} spots taken`;
+  const sentence = {
+    cancelled: `It didn't reach ${game.minPlayers} players in time, so everyone who joined was told.`,
+    ended: `This game has finished.`,
+    started: `Happening now at ${place.name}.`,
+    full: `${taken}. Join the waitlist for the next free spot.`,
+    on: `${taken}. It's going ahead.`,
+    needs: `${taken}. It goes ahead with ${game.minPlayers}.`,
+  }[status.key];
 
   return (
     <main className="page">
@@ -40,31 +52,41 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
           {game.newcomersWelcome && <NewcomerTag />}
         </p>
         <h1>{game.title}</h1>
-        {when && status.key !== "cancelled" && <p className="detail-soon">Starts {when}</p>}
-
-        <dl className="facts">
-          <div>
-            <dt>When</dt>
-            <dd>
-              {formatDay(game.startsAt)}, {formatTime(game.startsAt)} to {formatTime(gameEnd(game))}
-            </dd>
-          </div>
-          <div>
-            <dt>Where</dt>
-            <dd>{place.name}, {place.spot}<span className="fact-sub">{place.area}</span></dd>
-          </div>
-          <div>
-            <dt>Host</dt>
-            <dd className="fact-host">
-              <Avatar name={host.name} size={26} />
-              {host.name}
-            </dd>
-          </div>
-        </dl>
       </section>
 
       <div className="detail-layout">
         <div className="detail-main">
+          {/* Like the Rec screen's OPEN NOW card, with CLOSES IN tucked inside it */}
+          <section className="hero stripes-sand">
+            <StatusBadge game={game} />
+            <p className="hero-word">{status.label}</p>
+            <p className="hero-range">{formatTime(game.startsAt)} – {formatTime(gameEnd(game))}</p>
+            <p className="hero-say">{sentence}</p>
+            <Countdown game={game} />
+          </section>
+
+          <section className="detail-facts">
+            <dl className="facts">
+              <div>
+                <dt>When</dt>
+                <dd>
+                  {formatDay(game.startsAt)}, {formatTime(game.startsAt)} to {formatTime(gameEnd(game))}
+                </dd>
+              </div>
+              <div>
+                <dt>Where</dt>
+                <dd>{place.name}, {place.spot}<span className="fact-sub">{place.area}</span></dd>
+              </div>
+              <div>
+                <dt>Host</dt>
+                <dd className="fact-host">
+                  <Avatar name={host.name} size={26} />
+                  {host.name}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
           <section className="sheet note">
             <h2>What to expect</h2>
             <blockquote>{game.vibeNote}</blockquote>

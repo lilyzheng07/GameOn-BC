@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useMemo, useReducer, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import initialStore from "../data/initialStore.json";
 import { hydrateGames } from "./gameUtils";
+import { clearSavedGames, loadGames, saveGames } from "./storage";
 
 /*
   The single source of truth for the app.
@@ -47,15 +48,32 @@ function reducer(state, action) {
     case "CANCEL":
       return { ...state, games: state.games.filter(g => g.id !== gameId) };
 
+    case "RESET":
+      return { ...state, games: hydrateGames(initialStore.games) };
+
     default:
       return state;
   }
 }
 
 export function GameProvider({ children }) {
+  // Start from what this browser saved last time, else from the sample data
   const [state, dispatch] = useReducer(reducer, null, () => ({
-    games: hydrateGames(initialStore.games),
+    games: loadGames() ?? hydrateGames(initialStore.games),
   }));
+
+  // Save after every change
+  useEffect(() => {
+    saveGames(state.games);
+  }, [state.games]);
+
+  // A clock that ticks every 30 s, so countdowns, "Starting soon" and
+  // games that have already started update without a refresh
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(id);
+  }, []);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef();
 
@@ -72,9 +90,13 @@ export function GameProvider({ children }) {
     leaveGame: gameId => dispatch({ type: "LEAVE", gameId, userId: me }),
     joinWaitlist: gameId => dispatch({ type: "JOIN_WAITLIST", gameId, userId: me }),
     leaveWaitlist: gameId => dispatch({ type: "LEAVE_WAITLIST", gameId, userId: me }),
-    // Lily: build the game object in HostGame and pass it here (see WORK_SPLIT.md)
     hostGame: game => dispatch({ type: "HOST", game }),
     cancelGame: gameId => dispatch({ type: "CANCEL", gameId }),
+    // Back to the original sample games (used before each usability test)
+    resetDemo: () => {
+      clearSavedGames();
+      dispatch({ type: "RESET" });
+    },
   }), [me]);
 
   const value = useMemo(() => ({
@@ -90,7 +112,8 @@ export function GameProvider({ children }) {
     ...actions,
     toast,
     notify,
-  }), [state.games, actions, toast, notify, me]);
+    now,
+  }), [state.games, actions, toast, notify, me, now]);
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

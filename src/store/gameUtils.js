@@ -16,9 +16,17 @@ const isDaytime = ts => {
   return h >= 7 && h < 22;
 };
 
+// Days until the next given weekday (0 = Sunday ... 6 = Saturday), at least 1 day away
+function daysUntil(weekday, now) {
+  const diff = (weekday - new Date(now).getDay() + 7) % 7;
+  return diff === 0 ? 7 : diff;
+}
+
 export function hydrateGames(rawGames, now = Date.now()) {
-  return rawGames.map(({ dayOffset, time, startsInMinutes, ...game }) => {
+  return rawGames.map(({ dayOffset, weekday, time, startsInMinutes, ...game }) => {
     let startsAt;
+    // Weekly games named after their day ("Sunday volleyball") land on that weekday
+    if (weekday !== undefined) dayOffset = daysUntil(weekday, now);
     // "Starting soon" demo games: relative to now, rounded to the half hour,
     // but only during sensible hours. Otherwise use their normal slot.
     const soon = startsInMinutes && Math.round((now + startsInMinutes * 60000) / HALF_HOUR) * HALF_HOUR;
@@ -33,19 +41,31 @@ export function hydrateGames(rawGames, now = Date.now()) {
 }
 
 // The game is cancelled automatically if it hasn't reached its minimum by this time.
-export const confirmDeadline = game => game.startsAt - 2 * 60 * 60 * 1000;
+// 30 minutes gives everyone time to hear about it before walking over.
+export const confirmDeadline = game => game.startsAt - 30 * 60 * 1000;
 
 export const spotsLeft = game => game.maxPlayers - game.playerIds.length;
 export const isFull = game => spotsLeft(game) <= 0;
 export const isConfirmed = game => game.playerIds.length >= game.minPlayers;
 export const playersNeeded = game => Math.max(0, game.minPlayers - game.playerIds.length);
 
+export const gameEnd = game => game.startsAt + game.durationMins * 60000;
+export const hasStarted = (game, now = Date.now()) => now >= game.startsAt;
+// Missed its minimum by the deadline: the app's automatic cancellation
+export const isCancelled = (game, now = Date.now()) => !isConfirmed(game) && now >= confirmDeadline(game);
+// Can players still join or leave?
+export const isOpen = (game, now = Date.now()) => !hasStarted(game, now) && !isCancelled(game, now);
+
 // One status object drives every badge, banner and button label.
-export function gameStatus(game) {
+// Time-based states come first: they override the head count.
+export function gameStatus(game, now = Date.now()) {
+  if (isCancelled(game, now)) return { key: "cancelled", label: "Cancelled", detail: `Didn't reach ${game.minPlayers} players` };
+  if (now >= gameEnd(game)) return { key: "ended", label: "Ended", detail: `Finished at ${formatTime(gameEnd(game))}` };
+  if (hasStarted(game, now)) return { key: "started", label: "In progress", detail: `Until ${formatTime(gameEnd(game))}` };
   if (isFull(game)) return { key: "full", label: "Full", detail: `${game.waitlistIds.length} on waitlist` };
   if (isConfirmed(game)) return { key: "on", label: "Game on", detail: `${spotsLeft(game)} spot${spotsLeft(game) === 1 ? "" : "s"} left` };
   const n = playersNeeded(game);
-  return { key: "needs", label: `Needs ${n} more`, detail: `by ${formatTime(confirmDeadline(game))}` };
+  return { key: "needs", label: `Needs ${n} more`, detail: `by ${formatDeadline(game)}` };
 }
 
 export const startsSoon = (game, now = Date.now()) =>
@@ -67,15 +87,21 @@ export function formatDay(ts, now = Date.now()) {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
+// "Today 4:00 PM" / "Tomorrow 4:00 PM": a time alone is ambiguous for games days away
+export function formatDeadline(game) {
+  const ts = confirmDeadline(game);
+  return `${formatDay(ts)} ${formatTime(ts)}`;
+}
+
 export function formatWhen(game) {
   const end = game.startsAt + game.durationMins * 60000;
   return `${formatDay(game.startsAt)} · ${formatTime(game.startsAt)} – ${formatTime(end)}`;
 }
 
-// "in 45 min", "in 3 hr", or null when it's further away than today
+// "in 45 min", "in 3 hr", or null when it has started or is further away than today
 export function countdown(ts, now = Date.now()) {
   const mins = Math.round((ts - now) / 60000);
-  if (mins <= 0) return "now";
+  if (mins <= 0) return null;
   if (mins < 60) return `in ${mins} min`;
   if (isToday(ts, now)) return `in ${Math.round(mins / 60)} hr`;
   return null;

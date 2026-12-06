@@ -1,5 +1,5 @@
 import { useGames } from "../../store/GameContext";
-import { countdown, formatWhen } from "../../store/gameUtils";
+import { countdown, formatWhen, gameStatus } from "../../store/gameUtils";
 import Avatar from "../common/Avatar";
 import { NewcomerTag, VibeTag } from "../common/Badges";
 import JoinPanel from "./JoinPanel";
@@ -26,6 +26,7 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
   const place = locations[game.locationId];
   const host = users[game.hostId];
   const when = countdown(game.startsAt);
+  const status = gameStatus(game);
 
   return (
     <main className="page">
@@ -39,7 +40,7 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
           <div className="detail-tags">
             <VibeTag vibe={vibe} />
             {game.newcomersWelcome && <NewcomerTag />}
-            {when && <span className="soon-pill">Starts {when}</span>}
+            {when && status.key !== "cancelled" && <span className="soon-pill">Starts {when}</span>}
           </div>
         </div>
       </section>

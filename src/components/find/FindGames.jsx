@@ -1,17 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useGames } from "../../store/GameContext";
-import { firstName, greeting, isToday, startsSoon } from "../../store/gameUtils";
+import { firstName, greeting, isCancelled, isToday, startsSoon } from "../../store/gameUtils";
 import FilterBar from "./FilterBar";
 import GameCard from "./GameCard";
 
 const DEFAULT_FILTERS = { when: "week", sport: "all", vibe: "any", newcomers: false };
+const FILTER_KEY = "gameon-bc:filters";
+
+// Keep filters for this tab, so going into a game and back doesn't reset them
+function loadFilters() {
+  try {
+    return { ...DEFAULT_FILTERS, ...JSON.parse(sessionStorage.getItem(FILTER_KEY)) };
+  } catch {
+    return DEFAULT_FILTERS;
+  }
+}
 
 export default function FindGames({ onOpenGame, onNavigate }) {
   const { games, currentUser } = useGames();
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState(loadFilters);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(FILTER_KEY, JSON.stringify(filters));
+    } catch {
+      // not critical
+    }
+  }, [filters]);
 
+  // Only games you can still join: not started, not auto-cancelled
   const upcoming = games
-    .filter(g => g.startsAt > Date.now())
+    .filter(g => g.startsAt > Date.now() && !isCancelled(g))
     .sort((a, b) => a.startsAt - b.startsAt);
 
   const results = upcoming.filter(g =>

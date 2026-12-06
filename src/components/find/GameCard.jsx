@@ -7,6 +7,7 @@ export default function GameCard({ game, onOpen }) {
   const { sports, vibes, locations, users, currentUser } = useGames();
   const sport = sports[game.sportId];
   const place = locations[game.locationId];
+  const hosting = game.hostId === currentUser.id;
   const going = game.playerIds.includes(currentUser.id);
   const waiting = game.waitlistIds.includes(currentUser.id);
   const soon = startsSoon(game) && countdown(game.startsAt);
@@ -46,7 +47,8 @@ export default function GameCard({ game, onOpen }) {
 
       <div className="card-bottom">
         <StatusBadge game={game} />
-        {going && <span className="mine-tag">✓ You're going</span>}
+        {hosting && <span className="mine-tag">★ You're hosting</span>}
+        {going && !hosting && <span className="mine-tag">✓ You're going</span>}
         {waiting && <span className="mine-tag">On waitlist</span>}
         {!going && !waiting && game.newcomersWelcome && <NewcomerTag />}
       </div>

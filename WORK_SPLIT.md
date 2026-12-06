@@ -60,3 +60,26 @@ Never change a game object directly; always go through an action so every screen
   and `index.css` structure; add new CSS at the bottom of `index.css` under a
   `/* Host + My games */` comment.
 - Pull before you start, commit small and often (the Contributors graph is part of the grade).
+
+## Final version
+
+### Vansh (done)
+- Saved state: joins, waitlists and hosted games survive a refresh (`src/store/storage.js`, localStorage),
+  with "Reset demo data" in the footer (`src/components/layout/Footer.jsx`) to restart before each usability test.
+- Routing: every screen has its own URL (`#/`, `#/game/g03`, `#/host`, `#/mine`), so the browser's
+  Back and Forward work and games can be shared as links (`src/store/useHashRoute.js`).
+- Live clock: countdowns and "Starting soon" update every 30 s without a refresh.
+- Automatic cancellation: a game that hasn't reached its minimum 30 minutes before the start is
+  marked Cancelled, leaves Find games and shows in My games updates. Started games close joining.
+- Game details: "Add to calendar" (.ics file with a 1-hour reminder, `src/store/calendar.js`) and "Copy link".
+- Fixes: "You're hosting" tag on your own games, deadlines show the day, weekly games land on their weekday,
+  Join panel moves up on phones, Find filters are kept when you come back from a game.
+
+### Lily
+- Deploy the final build and check the Online URL on a phone and a laptop.
+- Slides (motivation, problem, interviews, prototypes, future work) and the 1-2 min walkthrough video.
+- Document: 7.0 Final Version screenshots and 8.0 Final Presentation links.
+
+### Both
+- Technical description in the document (each writes up their own components).
+- Rehearse the 15-minute presentation; both speak.

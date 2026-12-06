@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { useGames } from "../../store/GameContext";
-import { confirmDeadline, formatTime, gameStatus, playersNeeded } from "../../store/gameUtils";
+import { formatDeadline, gameStatus, playersNeeded } from "../../store/gameUtils";
 import GameCard from "../find/GameCard";
 
 function updateFor(game, currentUser) {
   const status = gameStatus(game);
   const hosting = game.hostId === currentUser.id;
+  if (status.key === "cancelled") return `${game.title} was cancelled: it didn't reach ${game.minPlayers} players.`;
   const waitPosition = game.waitlistIds.indexOf(currentUser.id) + 1;
 
   if (hosting) {
     return status.key === "on"
       ? `${game.title} is confirmed — you're hosting.`
-      : `${game.title} still needs ${playersNeeded(game)} more by ${formatTime(confirmDeadline(game))}.`;
+      : `${game.title} still needs ${playersNeeded(game)} more by ${formatDeadline(game)}.`;
   }
 
   if (waitPosition > 0) {
@@ -20,7 +21,7 @@ function updateFor(game, currentUser) {
 
   if (status.key === "on") return `${game.title} is confirmed.`;
   if (status.key === "full") return `${game.title} is full, and you're in.`;
-  return `${game.title} still needs ${playersNeeded(game)} more by ${formatTime(confirmDeadline(game))}.`;
+  return `${game.title} still needs ${playersNeeded(game)} more by ${formatDeadline(game)}.`;
 }
 
 function Section({ title, games, emptyMessage, onOpenGame }) {

@@ -1,19 +1,32 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import initialStore from "../data/initialStore.json";
+import { supabase } from "../lib/supabase";
 import { hydrateGames } from "./gameUtils";
+import { call, fetchAll, hostArgs, subscribe } from "./remote";
 import { clearSavedGames, loadGames, saveGames } from "./storage";
 
 /*
   The single source of truth for the app.
   Screens read data with useGames() and change it ONLY through the actions below,
   so Find, Details, Host and My games always agree with each other.
+
+  Two modes, same screens:
+  - Online (Supabase keys set): games live in the shared database. Changes show
+    straight away here, are saved by the database, and reach everyone else live.
+  - Offline (no keys): the sample data, saved in this browser, as before.
 */
 
+const ONLINE = Boolean(supabase);
 const GameContext = createContext(null);
+
+// Who you are before signing in. Never matches a real player id.
+const GUEST = { id: "guest", name: "Guest", year: "", exchange: false, home: "", gamesPlayed: 0 };
 
 function byId(list) {
   return Object.fromEntries(list.map(item => [item.id, item]));
 }
+
+const SAMPLE_USERS = byId(initialStore.users);
 
 function reducer(state, action) {
   const { gameId, userId } = action;
@@ -23,8 +36,16 @@ function reducer(state, action) {
   });
 
   switch (action.type) {
+    // The database's latest copy replaces ours
+    case "LOAD":
+      return { ...state, games: action.games };
+
     case "JOIN":
-      return update(g => ({ ...g, playerIds: [...g.playerIds, userId] }));
+      return update(g => ({
+        ...g,
+        playerIds: g.playerIds.includes(userId) ? g.playerIds : [...g.playerIds, userId],
+        waitlistIds: g.waitlistIds.filter(id => id !== userId),
+      }));
 
     case "LEAVE":
       // The first person on the waitlist takes the freed spot automatically.
@@ -57,14 +78,15 @@ function reducer(state, action) {
 }
 
 export function GameProvider({ children }) {
-  // Start from what this browser saved last time, else from the sample data
+  // Offline: start from what this browser saved last time, else from the sample data.
+  // Online: start empty and load from the database.
   const [state, dispatch] = useReducer(reducer, null, () => ({
-    games: loadGames() ?? hydrateGames(initialStore.games),
+    games: ONLINE ? [] : loadGames() ?? hydrateGames(initialStore.games),
   }));
 
-  // Save after every change
+  // Offline: save after every change
   useEffect(() => {
-    saveGames(state.games);
+    if (!ONLINE) saveGames(state.games);
   }, [state.games]);
 
   // A clock that ticks every 30 s, so countdowns, "Starting soon" and
@@ -74,46 +96,165 @@ export function GameProvider({ children }) {
     const id = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(id);
   }, []);
+
   const [toast, setToast] = useState(null);
   const toastTimer = useRef();
-
   const notify = useCallback(message => {
     setToast(message);
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 4000);
   }, []);
 
-  const me = initialStore.currentUserId;
+  // ---- Online only -------------------------------------------------------
+
+  const [remoteUsers, setRemoteUsers] = useState({});
+  const [loadState, setLoadState] = useState(ONLINE ? "loading" : "ready"); // loading | ready | error
+  const [session, setSession] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  // The player whose pop-up is open (tap a name anywhere), or null
+  const [playerId, setPlayerId] = useState(null);
+
+  const load = useCallback(async () => {
+    try {
+      const data = await fetchAll();
+      dispatch({ type: "LOAD", games: data.games });
+      setRemoteUsers(data.users);
+      setLoadState("ready");
+    } catch (error) {
+      console.error("GameOn: could not load games", error);
+      setLoadState(current => (current === "ready" ? current : "error"));
+    }
+  }, []);
+
+  // Who is signed in. Opening the email link signs you in on this page.
+  useEffect(() => {
+    if (!ONLINE) return;
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  // Load once, then again whenever anyone changes something (a short pause
+  // groups the several changes one action makes into one reload)
+  useEffect(() => {
+    if (!ONLINE) return;
+    let timer;
+    const reload = () => {
+      clearTimeout(timer);
+      timer = setTimeout(load, 250);
+    };
+    reload();
+    const unsubscribe = subscribe(reload);
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [load]);
+
+  // ---- Who you are -------------------------------------------------------
+
+  const users = ONLINE ? remoteUsers : SAMPLE_USERS;
+  const profile = ONLINE
+    ? (session && Object.values(remoteUsers).find(u => u.userId === session.user.id)) || null
+    : SAMPLE_USERS[initialStore.currentUserId];
+  const currentUser = profile ?? GUEST;
+  const signedIn = Boolean(profile);
+  // Signed in with email but hasn't told us their name yet
+  const needsProfile = ONLINE && Boolean(session) && !profile && loadState === "ready";
+  const me = currentUser.id;
+
+  // Show the change at once; online, also send it to the database. If the
+  // database says no (say someone took the last spot), show its reason and reload.
+  const act = useCallback((change, fn, args) => {
+    if (!signedIn) {
+      setAuthOpen(true);
+      return false;
+    }
+    if (change) dispatch(change);
+    if (ONLINE) {
+      call(fn, args)
+        .catch(error => notify(error.message))
+        .finally(load);
+    }
+    return true;
+  }, [signedIn, notify, load]);
 
   const actions = useMemo(() => ({
-    joinGame: gameId => dispatch({ type: "JOIN", gameId, userId: me }),
-    leaveGame: gameId => dispatch({ type: "LEAVE", gameId, userId: me }),
-    joinWaitlist: gameId => dispatch({ type: "JOIN_WAITLIST", gameId, userId: me }),
-    leaveWaitlist: gameId => dispatch({ type: "LEAVE_WAITLIST", gameId, userId: me }),
-    hostGame: game => dispatch({ type: "HOST", game }),
-    cancelGame: gameId => dispatch({ type: "CANCEL", gameId }),
-    // Back to the original sample games (used before each usability test)
+    joinGame: gameId => act({ type: "JOIN", gameId, userId: me }, "join_game", { p_game: gameId }),
+    leaveGame: gameId => act({ type: "LEAVE", gameId, userId: me }, "leave_game", { p_game: gameId }),
+    joinWaitlist: gameId => act({ type: "JOIN_WAITLIST", gameId, userId: me }, "join_waitlist", { p_game: gameId }),
+    leaveWaitlist: gameId => act({ type: "LEAVE_WAITLIST", gameId, userId: me }, "leave_waitlist", { p_game: gameId }),
+    hostGame: game => act({ type: "HOST", game }, "host_game", hostArgs(game)),
+    cancelGame: gameId => act({ type: "CANCEL", gameId }, "cancel_game", { p_game: gameId }),
+    // Back to the original sample games (used before each usability test).
+    // Online, games students posted are kept.
     resetDemo: () => {
+      if (ONLINE) return act(null, "reset_demo", {});
       clearSavedGames();
       dispatch({ type: "RESET" });
+      return true;
     },
-  }), [me]);
+    // Online demo: copy the sample player's past games to your account, so
+    // the history page has something to show
+    addSampleHistory: () => {
+      if (!ONLINE || !signedIn) return;
+      call("demo_add_history", {})
+        .then(added => notify(added > 0 ? `Added ${added} past games to your history.` : "Your history already has the sample games."))
+        .catch(error => notify(error.message))
+        .finally(load);
+    },
+  }), [act, me, signedIn, notify, load]);
+
+  const auth = useMemo(() => ({
+    online: ONLINE,
+    signedIn,
+    email: session?.user?.email ?? null,
+    needsProfile,
+    open: authOpen,
+    editing,
+    openSignIn: () => setAuthOpen(true),
+    // Change your name, year or where you're from
+    editProfile: () => { setEditing(true); setAuthOpen(true); },
+    close: () => { setAuthOpen(false); setEditing(false); },
+    // Emails a sign-in link (and a 6-digit code, if the email template shows it)
+    sendLink: email => supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname },
+    }),
+    verifyCode: (email, token) => supabase.auth.verifyOtp({ email, token, type: "email" }),
+    saveProfile: async ({ name, year, exchange, home }) => {
+      await call("save_my_profile", { p_name: name, p_year: year, p_exchange: exchange, p_home: home });
+      await load();
+    },
+    signOut: async () => {
+      await supabase.auth.signOut();
+      setAuthOpen(false);
+      setPlayerId(null);
+    },
+  }), [signedIn, session, needsProfile, authOpen, editing, load]);
 
   const value = useMemo(() => ({
     games: state.games,
-    users: byId(initialStore.users),
+    users,
     sports: byId(initialStore.sports),
     vibes: byId(initialStore.vibes),
     locations: byId(initialStore.locations),
     sportList: initialStore.sports,
     vibeList: initialStore.vibes,
     locationList: initialStore.locations,
-    currentUser: initialStore.users.find(u => u.id === me),
+    currentUser,
     ...actions,
+    auth,
+    playerId,
+    openPlayer: setPlayerId,
+    closePlayer: () => setPlayerId(null),
+    loadState,
+    reload: load,
     toast,
     notify,
     now,
-  }), [state.games, actions, toast, notify, me, now]);
+  }), [state.games, users, currentUser, actions, auth, playerId, loadState, load, toast, notify, now]);
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

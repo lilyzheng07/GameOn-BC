@@ -8,7 +8,7 @@ import { SlotPips } from "../common/Badges";
 // The decision panel: is this game happening, and what can I do about it?
 export default function JoinPanel({ game, onNavigate }) {
   const {
-    currentUser, users, sports, locations,
+    currentUser, users, sports, locations, auth,
     joinGame, leaveGame, joinWaitlist, leaveWaitlist, cancelGame, notify,
   } = useGames();
   const me = currentUser.id;
@@ -82,6 +82,10 @@ export default function JoinPanel({ game, onNavigate }) {
             {going || hosting ? "✓ You're playing" : "Joining is closed"}
           </button>
         )
+      ) : !auth.signedIn ? (
+        <button className="btn btn-block btn-primary" onClick={auth.openSignIn}>
+          Sign in with your BC email to join
+        </button>
       ) : hosting ? (
         <>
           <button className="btn btn-block btn-done" disabled>You're hosting</button>

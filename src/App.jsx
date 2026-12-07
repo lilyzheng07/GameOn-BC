@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { GameProvider } from "./store/GameContext";
+import { GameProvider, useGames } from "./store/GameContext";
 import { useHashRoute } from "./store/useHashRoute";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -9,6 +9,9 @@ import FindGames from "./components/find/FindGames";
 import GameDetail from "./components/detail/GameDetail";
 import HostGame from "./components/host/HostGame";
 import MyGames from "./components/mine/MyGames";
+import History from "./components/history/History";
+import SignInSheet from "./components/auth/SignInSheet";
+import PlayerSheet from "./components/players/PlayerSheet";
 
 export default function App() {
   // The URL decides which screen shows (see useHashRoute.js)
@@ -26,6 +29,38 @@ export default function App() {
     <GameProvider>
       <Header page={route.page} onNavigate={navigate} />
 
+      <Screens route={route} openGame={openGame} navigate={navigate} back={back} />
+
+      <Footer onNavigate={navigate} />
+      <Toast />
+      <SignInSheet />
+      <PlayerSheet onNavigate={navigate} onOpenGame={openGame} />
+    </GameProvider>
+  );
+}
+
+// Online, the games come from the database: wait for the first load
+// rather than flashing "no games" empty states
+function Screens({ route, openGame, navigate, back }) {
+  const { loadState, reload } = useGames();
+
+  if (loadState === "loading") {
+    return <main className="page"><p className="muted load-note">Loading games…</p></main>;
+  }
+  if (loadState === "error") {
+    return (
+      <main className="page">
+        <div className="empty">
+          <h2>Can't reach the games</h2>
+          <p>GameOn couldn't connect to its database. Check your connection and try again.</p>
+          <button className="btn btn-primary" onClick={reload}>Try again</button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <>
       {route.page === "home" && <Home onOpenGame={openGame} onNavigate={navigate} />}
       {route.page === "find" && <FindGames onOpenGame={openGame} onNavigate={navigate} />}
       {route.page === "detail" && (
@@ -33,9 +68,7 @@ export default function App() {
       )}
       {route.page === "host" && <HostGame onOpenGame={openGame} onNavigate={navigate} />}
       {route.page === "mine" && <MyGames onOpenGame={openGame} onNavigate={navigate} />}
-
-      <Footer onNavigate={navigate} />
-      <Toast />
-    </GameProvider>
+      {route.page === "history" && <History onOpenGame={openGame} onNavigate={navigate} />}
+    </>
   );
 }

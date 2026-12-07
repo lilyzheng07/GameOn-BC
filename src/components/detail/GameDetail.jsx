@@ -7,7 +7,7 @@ import JoinPanel from "./JoinPanel";
 import PlayerList from "./PlayerList";
 
 export default function GameDetail({ gameId, onBack, onNavigate }) {
-  const { games, sports, vibes, locations, users } = useGames();
+  const { games, sports, vibes, locations, users, openPlayer } = useGames();
   const game = games.find(g => g.id === gameId);
 
   // The game may have been removed, or the link may be wrong
@@ -81,8 +81,10 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
               <div>
                 <dt>Host</dt>
                 <dd className="fact-host">
-                  <Avatar name={host.name} size={26} />
-                  {host.name}
+                  <button className="fact-host-button" onClick={() => openPlayer(host.id)}>
+                    <Avatar name={host.name} size={26} />
+                    {host.name}
+                  </button>
                 </dd>
               </div>
             </dl>

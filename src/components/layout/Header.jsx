@@ -19,14 +19,14 @@ const TABS = [
 
 export default function Header({ page, onNavigate }) {
   // `now` is the store's clock, which ticks every 30 seconds
-  const { currentUser, games, now } = useGames();
+  const { currentUser, games, now, auth, openPlayer } = useGames();
   const me = currentUser.id;
   const myCount = games.filter(
     g => g.startsAt > now && (g.hostId === me || g.playerIds.includes(me) || g.waitlistIds.includes(me))
   ).length;
 
-  // Details belongs to the Find tab
-  const active = page === "detail" ? "find" : page;
+  // Details belongs to the Find tab, History to My games
+  const active = page === "detail" ? "find" : page === "history" ? "mine" : page;
 
   return (
     <header className="header stripes">
@@ -53,10 +53,16 @@ export default function Header({ page, onNavigate }) {
           ))}
         </nav>
 
-        <div className="user-chip">
-          <Avatar name={currentUser.name} size={30} />
-          <span className="user-name">{currentUser.name}</span>
-        </div>
+        {/* Signed out: Sign in. Otherwise your name opens your player pop-up
+            (offline, you're the sample player Sam) */}
+        {auth.online && !auth.signedIn ? (
+          <button className="sign-in-button" onClick={auth.openSignIn}>Sign in</button>
+        ) : (
+          <button className="user-chip user-chip-button" onClick={() => openPlayer(currentUser.id)} aria-label={`Your profile: ${currentUser.name}`}>
+            <Avatar name={currentUser.name} size={30} />
+            <span className="user-name">{currentUser.name}</span>
+          </button>
+        )}
       </div>
     </header>
   );

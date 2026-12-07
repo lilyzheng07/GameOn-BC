@@ -71,6 +71,7 @@ export default function MyGames({ onOpenGame, onNavigate }) {
           <p className="hero-kicker">Your plans</p>
           <h1>My games</h1>
           <p className="muted">Keep track of games you join, waitlists you are on, and games you host.</p>
+        <button className="link-button history-link" onClick={() => onNavigate("history")}>See your history and picks</button>
         </section>
         <div className="empty">
           <p className="empty-emoji">📅</p>
@@ -88,6 +89,7 @@ export default function MyGames({ onOpenGame, onNavigate }) {
         <p className="hero-kicker">Your plans</p>
         <h1>My games</h1>
         <p className="muted">Keep track of games you join, waitlists you are on, and games you host.</p>
+        <button className="link-button history-link" onClick={() => onNavigate("history")}>See your history and picks</button>
       </section>
 
       <section className="updates-panel panel" aria-labelledby="updates-heading">

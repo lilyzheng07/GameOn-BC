@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
     #/game/g03    -> Game details for g03
     #/host        -> Host a game
     #/mine        -> My games
+    #/history     -> Game history and picks for you
 
   Hash URLs need no server setup, so they work on any static host.
 */
@@ -18,6 +19,7 @@ function parse(hash) {
   if (parts[0] === "game" && parts[1]) return { page: "detail", gameId: parts[1] };
   if (parts[0] === "host") return { page: "host", gameId: null };
   if (parts[0] === "mine") return { page: "mine", gameId: null };
+  if (parts[0] === "history") return { page: "history", gameId: null };
   if (parts[0] === "find") return { page: "find", gameId: null };
   return { page: "home", gameId: null };
 }

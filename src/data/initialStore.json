@@ -91,98 +91,112 @@
     {
       "id": "u01",
       "name": "Sam Carter",
-      "year": "Sophomore",
+      "year": "2029",
+      "exchange": false,
       "home": "Boston, USA",
-      "gamesPlayed": 3
+      "gamesPlayed": 7
     },
     {
       "id": "u02",
       "name": "Daniel Kim",
-      "year": "Junior",
+      "year": "2028",
+      "exchange": false,
       "home": "Seoul, South Korea",
       "gamesPlayed": 24
     },
     {
       "id": "u03",
       "name": "Priya Shah",
-      "year": "Exchange",
+      "year": "2027",
+      "exchange": true,
       "home": "Mumbai, India",
       "gamesPlayed": 2
     },
     {
       "id": "u04",
       "name": "Lucas Moreau",
-      "year": "Exchange",
+      "year": "2028",
+      "exchange": true,
       "home": "Lyon, France",
       "gamesPlayed": 0
     },
     {
       "id": "u05",
       "name": "Hannah Lee",
-      "year": "Senior",
+      "year": "2027",
+      "exchange": false,
       "home": "Chicago, USA",
       "gamesPlayed": 15
     },
     {
       "id": "u06",
       "name": "Mateo Garcia",
-      "year": "Junior",
+      "year": "2028",
+      "exchange": false,
       "home": "Madrid, Spain",
       "gamesPlayed": 31
     },
     {
       "id": "u07",
       "name": "Aiden Murphy",
-      "year": "Freshman",
+      "year": "2030",
+      "exchange": false,
       "home": "Dublin, Ireland",
       "gamesPlayed": 5
     },
     {
       "id": "u08",
       "name": "Emma Walsh",
-      "year": "Sophomore",
+      "year": "2029",
+      "exchange": false,
       "home": "Worcester, USA",
       "gamesPlayed": 9
     },
     {
       "id": "u09",
       "name": "Kenji Tanaka",
-      "year": "Exchange",
+      "year": "2027",
+      "exchange": true,
       "home": "Osaka, Japan",
       "gamesPlayed": 0
     },
     {
       "id": "u10",
       "name": "Grace Okafor",
-      "year": "Senior",
+      "year": "2027",
+      "exchange": false,
       "home": "Lagos, Nigeria",
       "gamesPlayed": 12
     },
     {
       "id": "u11",
       "name": "Sofia Rossi",
-      "year": "Exchange",
+      "year": "2028",
+      "exchange": true,
       "home": "Milan, Italy",
       "gamesPlayed": 7
     },
     {
       "id": "u12",
       "name": "Yuna Choi",
-      "year": "Junior",
+      "year": "2028",
+      "exchange": false,
       "home": "Busan, South Korea",
       "gamesPlayed": 1
     },
     {
       "id": "u13",
       "name": "Ben Carter",
-      "year": "Freshman",
+      "year": "2030",
+      "exchange": false,
       "home": "Portland, USA",
       "gamesPlayed": 4
     },
     {
       "id": "u14",
       "name": "Owen Byrne",
-      "year": "Senior",
+      "year": "2027",
+      "exchange": false,
       "home": "Cork, Ireland",
       "gamesPlayed": 40
     },
@@ -190,34 +204,39 @@
       "id": "u15",
       "name": "Arjun Mehta",
       "year": "Graduate",
+      "exchange": false,
       "home": "Delhi, India",
       "gamesPlayed": 18
     },
     {
       "id": "u16",
       "name": "Chen Wei",
-      "year": "Exchange",
+      "year": "2029",
+      "exchange": true,
       "home": "Shanghai, China",
       "gamesPlayed": 6
     },
     {
       "id": "u17",
       "name": "Marcus Allen",
-      "year": "Junior",
+      "year": "2028",
+      "exchange": false,
       "home": "Atlanta, USA",
       "gamesPlayed": 27
     },
     {
       "id": "u18",
       "name": "Jake Rivera",
-      "year": "Sophomore",
+      "year": "2029",
+      "exchange": false,
       "home": "Miami, USA",
       "gamesPlayed": 11
     },
     {
       "id": "u19",
       "name": "Tom Becker",
-      "year": "Exchange",
+      "year": "2027",
+      "exchange": true,
       "home": "Munich, Germany",
       "gamesPlayed": 3
     },
@@ -225,55 +244,63 @@
       "id": "u20",
       "name": "Ali Hassan",
       "year": "Graduate",
+      "exchange": false,
       "home": "Cairo, Egypt",
       "gamesPlayed": 8
     },
     {
       "id": "u21",
       "name": "Noah Brooks",
-      "year": "Freshman",
+      "year": "2030",
+      "exchange": false,
       "home": "Denver, USA",
       "gamesPlayed": 0
     },
     {
       "id": "u22",
       "name": "Leo Santos",
-      "year": "Exchange",
+      "year": "2028",
+      "exchange": true,
       "home": "São Paulo, Brazil",
       "gamesPlayed": 5
     },
     {
       "id": "u23",
       "name": "Ella Novak",
-      "year": "Sophomore",
+      "year": "2029",
+      "exchange": false,
       "home": "Prague, Czechia",
       "gamesPlayed": 2
     },
     {
       "id": "u24",
       "name": "Luca Bianchi",
-      "year": "Exchange",
+      "year": "2027",
+      "exchange": true,
       "home": "Turin, Italy",
       "gamesPlayed": 14
     },
     {
       "id": "u25",
       "name": "Felix Wagner",
-      "year": "Exchange",
+      "year": "2028",
+      "exchange": true,
       "home": "Vienna, Austria",
       "gamesPlayed": 9
     },
     {
       "id": "u26",
       "name": "Sara Lindqvist",
-      "year": "Exchange",
+      "year": "2027",
+      "exchange": true,
       "home": "Stockholm, Sweden",
       "gamesPlayed": 1
     },
     {
       "id": "u27",
       "name": "Diego Torres",
-      "year": "Senior",
+      "year": "2027",
+      "exchange": false,
       "home": "Bogotá, Colombia",
       "gamesPlayed": 22
     },
@@ -281,13 +308,15 @@
       "id": "u28",
       "name": "Nina Petrova",
       "year": "Graduate",
+      "exchange": false,
       "home": "Sofia, Bulgaria",
       "gamesPlayed": 0
     },
     {
       "id": "u29",
       "name": "Mei Lin",
-      "year": "Exchange",
+      "year": "2028",
+      "exchange": true,
       "home": "Singapore",
       "gamesPlayed": 10
     },
@@ -295,6 +324,7 @@
       "id": "u30",
       "name": "Ravi Kumar",
       "year": "Graduate",
+      "exchange": false,
       "home": "Chennai, India",
       "gamesPlayed": 0
     }
@@ -487,6 +517,200 @@
       ],
       "waitlistIds": [],
       "newcomersWelcome": false
+    },
+    {
+      "id": "p01",
+      "sportId": "basketball",
+      "title": "Evening run",
+      "locationId": "l01",
+      "daysAgo": 3,
+      "time": "19:00",
+      "hostId": "u17",
+      "durationMins": 60,
+      "vibeId": "balanced",
+      "vibeNote": "Full-court games to 21, teams picked fresh each game.",
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "playerIds": [
+        "u17",
+        "u01",
+        "u18",
+        "u07",
+        "u13",
+        "u27"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "p02",
+      "sportId": "volleyball",
+      "title": "Evening volleyball",
+      "locationId": "l02",
+      "daysAgo": 5,
+      "time": "18:30",
+      "hostId": "u02",
+      "durationMins": 90,
+      "vibeId": "chill",
+      "vibeNote": "Rotate every set, beginners welcome.",
+      "minPlayers": 6,
+      "maxPlayers": 12,
+      "playerIds": [
+        "u02",
+        "u01",
+        "u03",
+        "u08",
+        "u16",
+        "u23",
+        "u10",
+        "u05"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "p03",
+      "sportId": "basketball",
+      "title": "Late shootaround",
+      "locationId": "l01",
+      "daysAgo": 7,
+      "time": "20:00",
+      "hostId": "u07",
+      "durationMins": 60,
+      "vibeId": "chill",
+      "vibeNote": "Half court, no score kept, just shooting around.",
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "playerIds": [
+        "u07",
+        "u01",
+        "u13",
+        "u22"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "p04",
+      "sportId": "badminton",
+      "title": "Doubles after class",
+      "locationId": "l03",
+      "daysAgo": 9,
+      "time": "17:30",
+      "hostId": "u29",
+      "durationMins": 60,
+      "vibeId": "chill",
+      "vibeNote": "Casual doubles, swap partners every game.",
+      "minPlayers": 4,
+      "maxPlayers": 6,
+      "playerIds": [
+        "u29",
+        "u01",
+        "u16",
+        "u26"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "p05",
+      "sportId": "basketball",
+      "title": "Weeknight 5s",
+      "locationId": "l01",
+      "daysAgo": 10,
+      "time": "19:30",
+      "hostId": "u17",
+      "durationMins": 90,
+      "vibeId": "balanced",
+      "vibeNote": "Five on five, winners stay on.",
+      "minPlayers": 6,
+      "maxPlayers": 10,
+      "playerIds": [
+        "u17",
+        "u01",
+        "u18",
+        "u27",
+        "u05",
+        "u24"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "p06",
+      "sportId": "volleyball",
+      "title": "Volleyball sixes",
+      "locationId": "l02",
+      "daysAgo": 12,
+      "time": "18:00",
+      "hostId": "u10",
+      "durationMins": 90,
+      "vibeId": "balanced",
+      "vibeNote": "Six a side, friendly but we keep score.",
+      "minPlayers": 8,
+      "maxPlayers": 12,
+      "playerIds": [
+        "u10",
+        "u01",
+        "u02",
+        "u08",
+        "u05",
+        "u15",
+        "u20",
+        "u25"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "p07",
+      "sportId": "tennis",
+      "title": "Easy doubles",
+      "locationId": "l05",
+      "daysAgo": 14,
+      "time": "16:30",
+      "hostId": "u11",
+      "durationMins": 60,
+      "vibeId": "chill",
+      "vibeNote": "Relaxed doubles, all levels.",
+      "minPlayers": 4,
+      "maxPlayers": 4,
+      "playerIds": [
+        "u11",
+        "u01",
+        "u12",
+        "u13"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
+    },
+    {
+      "id": "p08",
+      "sportId": "soccer",
+      "title": "Morning 7s",
+      "locationId": "l06",
+      "daysAgo": 6,
+      "time": "10:00",
+      "hostId": "u06",
+      "durationMins": 90,
+      "vibeId": "competitive",
+      "vibeNote": "Fast seven-a-side for regular players.",
+      "minPlayers": 10,
+      "maxPlayers": 14,
+      "playerIds": [
+        "u06",
+        "u19",
+        "u22",
+        "u24",
+        "u25",
+        "u27",
+        "u20",
+        "u15",
+        "u14",
+        "u17"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true
     }
   ]
 }

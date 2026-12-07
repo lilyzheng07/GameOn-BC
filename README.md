@@ -35,7 +35,41 @@ The app runs in one of two modes:
 
 - **Offline** (no setup): sample data, saved in your browser. You're the sample player Sam.
 - **Online**: a shared Supabase database. Sign in with a @bc.edu email, and everyone sees the same
-  games, updated live. Set up the database and add your keys as described in `SUPABASE_SETUP.md`.
+  games, updated live. See Database setup below.
+
+## Database setup (online mode)
+
+### 1. Create the database
+
+1. Create a free project at supabase.com.
+2. Open **SQL Editor**, paste all of `supabase/schema.sql` and run it.
+3. Then paste all of `supabase/seed.sql` and run it. This adds the sample players and games.
+
+Both files are safe to run again (Supabase warns they're "destructive": that's expected). Running
+`seed.sql` again puts the sample games back to how they started and never touches games students posted.
+
+### 2. Turn on email sign-in
+
+In **Authentication**:
+
+- **Sign In / Providers**: make sure Email is enabled.
+- **URL Configuration**: set **Site URL** to `https://game-on-bc.vercel.app`, and add
+  `http://localhost:5173`, `https://game-on-bc.vercel.app` and `https://*.vercel.app` (branch previews)
+  to **Redirect URLs**.
+- **Emails** (optional): add `{{ .Token }}` to the **Confirm signup** and **Magic Link** templates. The
+  email then has a 6-digit code as well as the link, so you can open it on your phone and sign in on a laptop.
+
+Supabase's built-in email only sends a few emails an hour: fine for testing and a demo, but don't sign
+in over and over just before presenting.
+
+### 3. Add the keys
+
+- **On your laptop**: copy `.env.example` to `.env.local`, fill in the two values from Supabase
+  (Project Settings > API Keys, and Data API for the URL), then restart `npm run dev`.
+- **On Vercel**: Settings > Environment Variables. Add the same two variables with **Preview** and
+  **Production** ticked, then redeploy.
+
+Use the publishable key (`sb_publishable_...`), never the secret one. `.env.local` is never committed.
 
 ## Structure
 
@@ -76,6 +110,11 @@ supabase/
 - Joining locks the game first, so two people can't both take the last spot. In testing, 9 students
   tapping Join at once on a game with one spot left always gave 2 players; without the lock, 10.
 - Leaving gives your spot to the first person on the waitlist. Only the host can cancel a game.
+- The app listens for changes to games, sign-ups and players, so everyone's screen updates live.
+- A change shows on screen straight away. If the database refuses it (say someone just took the last
+  spot), the app shows the reason and corrects itself.
+- `supabase/seed.sql` is made from `src/data/initialStore.json` by `python3 scripts/make-seed.py`:
+  edit the JSON, then run the script.
 
 ## Testing
 
@@ -83,9 +122,14 @@ supabase/
   (that's how it undoes its changes); the first line should read "GameOn tests: 33 passed, 0 failed."
 - `npm run lint` checks the code.
 
+## Demo tips
+
+- Free Supabase projects pause after about a week without use. Open the site the day before you present.
+- A new account has no history: on the History page, **Add sample history** copies the sample player
+  Sam's past games onto your account.
+- **Reset demo data** in the footer puts the sample games back for everyone and keeps games students posted.
+
 ## Credits
 
 The GameOn × BC logo uses Boston College's athletics monogram and is a pitch concept only: anything
 public needs BC's approval. Fonts: Barlow and Barlow Condensed (SIL Open Font License).
-
-See `WORK_SPLIT.md` for how the work was split at the midway stage.

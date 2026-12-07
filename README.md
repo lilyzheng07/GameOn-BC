@@ -3,6 +3,25 @@
 Find casual pickup games at Boston College that fit your schedule, your level and the vibe you want,
 and know whether a game is actually happening before you walk over.
 
+Live site: https://game-on-bc.vercel.app
+
+Team: Vansh and Lily.
+
+## What it does
+
+- **Home**: your next game with a countdown, the week at a glance, and what's coming up.
+- **Find games**: filter by time (next 2 hours, today, this week), sport, vibe and "Newcomers welcome".
+- **Game details**: one status word (Game on, Needs 2 more, Full, Cancelled), the sign-up sheet,
+  joining, leaving, the waitlist, add to calendar (with a 1-hour reminder) and copy link.
+- **Host a game**: sport, time, place, minimum and maximum players, and the vibe, with a live preview.
+- **My games**: updates, then the games you're going to, waitlisted for and hosting.
+- **History**: what you've played in the last 60 days, and games picked for you, each with the reasons.
+- **Player pop-ups**: tap any name to see who they are and how they play.
+- A game below its minimum 30 minutes before the start is cancelled automatically, so nobody walks
+  to an empty court.
+
+The look follows the facility-hours screens at the Margot Connell Recreation Center.
+
 ## Run locally
 
 ```bash
@@ -10,26 +29,63 @@ npm install
 npm run dev
 ```
 
-Then open the URL Vite prints (usually http://localhost:5173).
+Then open http://localhost:5173.
+
+The app runs in one of two modes:
+
+- **Offline** (no setup): sample data, saved in your browser. You're the sample player Sam.
+- **Online**: a shared Supabase database. Sign in with a @bc.edu email, and everyone sees the same
+  games, updated live. Set up the database and add your keys as described in `SUPABASE_SETUP.md`.
 
 ## Structure
 
 ```
 src/
-  App.jsx                 screen switching (Find, Details, Host, My games)
-  data/initialStore.json  sample data: users, sports, vibes, locations, games
+  App.jsx                   screens, chosen by the URL (#/, #/find, #/game/<id>, #/host, #/mine, #/history)
+  data/initialStore.json    sample data: players, sports, vibes, places, upcoming and past games
+  lib/supabase.js           the database connection (none without keys: offline mode)
   store/
-    GameContext.jsx       app state + actions (join, leave, waitlist, host, cancel)
-    gameUtils.js          game status, dates and formatting helpers
+    GameContext.jsx         app state and actions (join, leave, waitlist, host, cancel, sign in)
+    remote.js               reading from and writing to the database
+    gameUtils.js            game status, times and formatting
+    insights.js             history and picks for you
+    storage.js              saving offline data in the browser
+    calendar.js             the .ics calendar file
+    useHashRoute.js         links and the Back button
   components/
-    layout/Header.jsx
-    common/               Avatar, Badges (vibe, status, capacity), Toast
-    find/                 FindGames, FilterBar, GameCard
-    detail/               GameDetail, PlayerList, JoinPanel
-    host/                 HostGame
-    mine/                 MyGames
+    layout/                 Header, Footer
+    common/                 Avatar, Badges, Toast
+    home/                   Home
+    find/                   FindGames, FilterBar, GameCard
+    detail/                 GameDetail, Countdown, PlayerList, JoinPanel
+    host/                   HostGame
+    mine/                   MyGames
+    history/                History
+    players/                PlayerSheet (the pop-up)
+    auth/                   SignInSheet (sign in and your profile)
+supabase/
+  schema.sql                tables, security rules and the database functions every action goes through
+  seed.sql                  the sample data (made from initialStore.json by scripts/make-seed.py)
+  tests.sql                 checks every database rule, then undoes its changes
 ```
 
-Game times in the sample data are stored relative to today, so the demo always shows upcoming games.
+## How the backend keeps things fair
 
-Team: Lenor and Lily. See `WORK_SPLIT.md`.
+- Every change goes through a database function, never straight into a table. Anyone can read;
+  only signed-in @bc.edu students can act.
+- Joining locks the game first, so two people can't both take the last spot. In testing, 9 students
+  tapping Join at once on a game with one spot left always gave 2 players; without the lock, 10.
+- Leaving gives your spot to the first person on the waitlist. Only the host can cancel a game.
+
+## Testing
+
+- `supabase/tests.sql`: paste into the Supabase SQL Editor and run. It ends with an error on purpose
+  (that's how it undoes its changes); the first line should read "GameOn tests: 33 passed, 0 failed."
+- `npm run lint` checks the code.
+
+## Credits
+
+The GameOn × BC logo uses Boston College's athletics monogram and is a pitch concept only: anything
+public needs BC's approval. Fonts: Barlow and Barlow Condensed (SIL Open Font License).
+
+See `WORK_SPLIT.md` for how the work was split at the midway stage.

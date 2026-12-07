@@ -195,6 +195,66 @@ begin
     ('376c555a-2029-5d02-843c-133e7b18f771', 'fed12f33-ddf3-5fac-ac19-002f05b41e17', 'going', now() - interval '3 hours'),
     ('376c555a-2029-5d02-843c-133e7b18f771', '7f29f3f9-ddad-5cb7-8666-855de6c6d70b', 'going', now() - interval '2 hours'),
     ('376c555a-2029-5d02-843c-133e7b18f771', 'ef21c4a9-e272-5245-952b-842270da5743', 'going', now() - interval '1 hours');
+
+  insert into messages (id, game_id, profile_id, kind, body, created_at) values
+    ('5ad0fea8-d2e4-59b4-b32e-9c15a7325cac', 'c4c2e49a-4236-5268-8337-95f078fbe0b2', 'ef21c4a9-e272-5245-952b-842270da5743', 'chat', 'Winners stay on, games to 11.', now() - interval '120 minutes'),
+    ('04d05632-b063-5972-8dd8-c628cb179ea4', 'c4c2e49a-4236-5268-8337-95f078fbe0b2', '18f86669-aef6-564a-bd81-1307db4f355e', 'chat', 'Might be 5 min late, start without me.', now() - interval '90 minutes'),
+    ('fe092754-123b-509f-93f6-0272e97c2072', 'd5f04c4a-264e-532b-8e7f-8a8c4336e6e8', 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85', 'chat', 'Court 3 is booked from 2. I''ll bring two balls.', now() - interval '300 minutes'),
+    ('7139ddc4-6759-5e63-901a-ce0abb059e3c', 'd5f04c4a-264e-532b-8e7f-8a8c4336e6e8', 'f3716249-6d4d-5d7a-8086-ab9f9b2de752', 'chat', 'First time playing here, see you all Sunday!', now() - interval '240 minutes'),
+    ('3cfa860d-8e16-5790-b755-c39e6b1890a2', 'd5f04c4a-264e-532b-8e7f-8a8c4336e6e8', 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85', 'chat', 'Welcome! We rotate every set, so no pressure.', now() - interval '230 minutes'),
+    ('45c740a9-c48d-5f13-89a0-83acaf0a26f2', '56d4040f-6a1a-5f4e-b9b8-68e641d4ffe1', '6b03cb14-9183-5c28-9108-e6c078f60cf1', 'chat', 'Warm-up at 6:15, first serve 6:30 sharp.', now() - interval '600 minutes');
+
+  insert into checkins (game_id, profile_id) values
+    ('5130aefb-e37a-5472-a88d-5f4383052d33', 'ef21c4a9-e272-5245-952b-842270da5743'),
+    ('5130aefb-e37a-5472-a88d-5f4383052d33', '3d35b883-7964-529f-9460-61bfb7706b3f'),
+    ('5130aefb-e37a-5472-a88d-5f4383052d33', '18f86669-aef6-564a-bd81-1307db4f355e'),
+    ('5130aefb-e37a-5472-a88d-5f4383052d33', '7f9e1774-0dc8-5c7d-87c0-9498fc96863e'),
+    ('5130aefb-e37a-5472-a88d-5f4383052d33', '1ab9cc40-fbac-5a7a-8847-3661a7ec8e37'),
+    ('7d2d3979-80ec-502b-abf3-e5d2fbd523f8', 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85'),
+    ('7d2d3979-80ec-502b-abf3-e5d2fbd523f8', '3d35b883-7964-529f-9460-61bfb7706b3f'),
+    ('7d2d3979-80ec-502b-abf3-e5d2fbd523f8', 'f3716249-6d4d-5d7a-8086-ab9f9b2de752'),
+    ('7d2d3979-80ec-502b-abf3-e5d2fbd523f8', '2205ec6e-c340-51a6-bc8b-69f57d326fde'),
+    ('7d2d3979-80ec-502b-abf3-e5d2fbd523f8', '7b469584-94dd-5042-a2fe-f2a4d7ab0384'),
+    ('7d2d3979-80ec-502b-abf3-e5d2fbd523f8', '6b03cb14-9183-5c28-9108-e6c078f60cf1'),
+    ('7d2d3979-80ec-502b-abf3-e5d2fbd523f8', 'a3ff2e40-3c53-59aa-894e-95808ca4da0c'),
+    ('c8edd74d-33d1-5735-a401-c7c1eb291c70', '7f9e1774-0dc8-5c7d-87c0-9498fc96863e'),
+    ('c8edd74d-33d1-5735-a401-c7c1eb291c70', '3d35b883-7964-529f-9460-61bfb7706b3f'),
+    ('c8edd74d-33d1-5735-a401-c7c1eb291c70', '1ab9cc40-fbac-5a7a-8847-3661a7ec8e37'),
+    ('c8edd74d-33d1-5735-a401-c7c1eb291c70', '71bc0960-0d65-5b37-99d4-c2fa8b1a718c'),
+    ('50c22070-1d76-5255-8df1-d751961a7135', 'd7ceb341-25d7-5fa4-84f1-82f3e1998ab3'),
+    ('50c22070-1d76-5255-8df1-d751961a7135', '3d35b883-7964-529f-9460-61bfb7706b3f'),
+    ('50c22070-1d76-5255-8df1-d751961a7135', 'b5725230-cc6b-5bbd-be96-f447d0515dbd'),
+    ('50c22070-1d76-5255-8df1-d751961a7135', 'e58677ee-f45e-56bf-ace5-763ac73058ee'),
+    ('ddad11d3-710b-585a-8ab6-6e66727811c7', 'ef21c4a9-e272-5245-952b-842270da5743'),
+    ('ddad11d3-710b-585a-8ab6-6e66727811c7', '3d35b883-7964-529f-9460-61bfb7706b3f'),
+    ('ddad11d3-710b-585a-8ab6-6e66727811c7', '18f86669-aef6-564a-bd81-1307db4f355e'),
+    ('ddad11d3-710b-585a-8ab6-6e66727811c7', '614ce83e-1e09-5d1f-b1d5-85c21ab7a962'),
+    ('ddad11d3-710b-585a-8ab6-6e66727811c7', 'a3ff2e40-3c53-59aa-894e-95808ca4da0c'),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', '6b03cb14-9183-5c28-9108-e6c078f60cf1'),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', '3d35b883-7964-529f-9460-61bfb7706b3f'),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85'),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', '2205ec6e-c340-51a6-bc8b-69f57d326fde'),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', 'a3ff2e40-3c53-59aa-894e-95808ca4da0c'),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', 'fed12f33-ddf3-5fac-ac19-002f05b41e17'),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', '31e07289-dd6e-50f3-bedb-ce5635435fd9'),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', 'e65d4106-1fc7-58be-84eb-f571f2dbd53d'),
+    ('843c13bc-56b4-5e6a-b4c3-f3eff792ff52', 'f1960fd7-4537-5f86-b801-2ff651717de2'),
+    ('843c13bc-56b4-5e6a-b4c3-f3eff792ff52', '3d35b883-7964-529f-9460-61bfb7706b3f'),
+    ('843c13bc-56b4-5e6a-b4c3-f3eff792ff52', '5cc879aa-e5e3-5fe2-96d9-9d8896452139'),
+    ('843c13bc-56b4-5e6a-b4c3-f3eff792ff52', '1ab9cc40-fbac-5a7a-8847-3661a7ec8e37'),
+    ('376c555a-2029-5d02-843c-133e7b18f771', 'e335e163-9a98-5d9f-b961-912ed3c87586'),
+    ('376c555a-2029-5d02-843c-133e7b18f771', '71bc0960-0d65-5b37-99d4-c2fa8b1a718c'),
+    ('376c555a-2029-5d02-843c-133e7b18f771', 'd9f66a05-edb0-5baf-abe1-ea661f6e7d8f'),
+    ('376c555a-2029-5d02-843c-133e7b18f771', 'e65d4106-1fc7-58be-84eb-f571f2dbd53d'),
+    ('376c555a-2029-5d02-843c-133e7b18f771', '614ce83e-1e09-5d1f-b1d5-85c21ab7a962'),
+    ('376c555a-2029-5d02-843c-133e7b18f771', '31e07289-dd6e-50f3-bedb-ce5635435fd9'),
+    ('376c555a-2029-5d02-843c-133e7b18f771', 'fed12f33-ddf3-5fac-ac19-002f05b41e17'),
+    ('376c555a-2029-5d02-843c-133e7b18f771', '7f29f3f9-ddad-5cb7-8666-855de6c6d70b'),
+    ('376c555a-2029-5d02-843c-133e7b18f771', 'ef21c4a9-e272-5245-952b-842270da5743');
+
+  insert into late_drops (game_id, profile_id) values
+    ('c8edd74d-33d1-5735-a401-c7c1eb291c70', '5cc879aa-e5e3-5fe2-96d9-9d8896452139'),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', '7b469584-94dd-5042-a2fe-f2a4d7ab0384');
 end;
 $$;
 

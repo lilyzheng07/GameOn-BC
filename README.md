@@ -16,7 +16,14 @@ Team: Vansh and Lily.
 - **Host a game**: sport, time, place, minimum and maximum players, and the vibe, with a live preview.
 - **My games**: updates, then the games you're going to, waitlisted for and hosting.
 - **History**: what you've played in the last 60 days, and games picked for you, each with the reasons.
-- **Player pop-ups**: tap any name to see who they are and how they play.
+- **Player pop-ups**: tap any name to see who they are, how they play and their reliability record.
+- **Game chat**: everyone in a game is in its chat automatically, for "running 5 late" or "court changed
+  to 3". Only the game's players and host can read it, two reports hide a message, and it closes
+  3 hours after the game.
+- **Check-in and reliability**: tap "I'm here" from 15 minutes before the start. Profiles show
+  "Showed up to 9 of 10 games" and late drop-outs, and reliable players get a tag. Leaving less than
+  2 hours before the start asks for an optional reason, which the game's chat sees. No bans: the
+  record is visible instead, so newcomers aren't scared off.
 - A game below its minimum 30 minutes before the start is cancelled automatically, so nobody walks
   to an empty court.
 
@@ -91,7 +98,7 @@ src/
     common/                 Avatar, Badges, Toast
     home/                   Home
     find/                   FindGames, FilterBar, GameCard
-    detail/                 GameDetail, Countdown, PlayerList, JoinPanel
+    detail/                 GameDetail, Countdown, PlayerList, JoinPanel, GameChat
     host/                   HostGame
     mine/                   MyGames
     history/                History
@@ -110,6 +117,10 @@ supabase/
 - Joining locks the game first, so two people can't both take the last spot. In testing, 9 students
   tapping Join at once on a game with one spot left always gave 2 players; without the lock, 10.
 - Leaving gives your spot to the first person on the waitlist. Only the host can cancel a game.
+- A game's chat is readable only by its players and host, enforced by the database, not the app.
+  A message you report disappears for you at once, and for everyone after two reports.
+- Check-ins and late drop-outs are recorded by the database; the reason for leaving goes only into
+  that game's chat, never into the public record.
 - The app listens for changes to games, sign-ups and players, so everyone's screen updates live.
 - A change shows on screen straight away. If the database refuses it (say someone just took the last
   spot), the app shows the reason and corrects itself.
@@ -119,7 +130,7 @@ supabase/
 ## Testing
 
 - `supabase/tests.sql`: paste into the Supabase SQL Editor and run. It ends with an error on purpose
-  (that's how it undoes its changes); the first line should read "GameOn tests: 33 passed, 0 failed."
+  (that's how it undoes its changes); the first line should read "GameOn tests: 52 passed, 0 failed."
 - `npm run lint` checks the code.
 
 ## Demo tips

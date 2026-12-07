@@ -63,7 +63,45 @@ update public.profiles set year = null where year !~ '^20[0-9]{2}$' and year <> 
 alter table public.profiles add constraint profiles_year_check
   check (year is null or year ~ '^20[0-9]{2}$' or year = 'Graduate');
 
+-- Each game's chat. Players and the host only (see the policy below).
+-- 'system' messages are written by the app's rules, e.g. "Sam can't make it (Sick)".
+create table if not exists public.messages (
+  id         uuid primary key default gen_random_uuid(),
+  game_id    uuid not null references public.games (id) on delete cascade,
+  profile_id uuid not null references public.profiles (id) on delete cascade,
+  kind       text not null default 'chat' check (kind in ('chat', 'system')),
+  body       text not null check (char_length(body) between 1 and 500),
+  hidden     boolean not null default false,
+  created_at timestamptz not null default clock_timestamp()
+);
+
+-- "I'm here": who actually turned up
+create table if not exists public.checkins (
+  game_id    uuid not null references public.games (id) on delete cascade,
+  profile_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (game_id, profile_id)
+);
+
+-- Leaving less than 2 hours before the start. The reason, if given, goes only
+-- into the game's chat, never into this public record.
+create table if not exists public.late_drops (
+  game_id    uuid not null references public.games (id) on delete cascade,
+  profile_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (game_id, profile_id)
+);
+
+-- Reports on chat messages. Two reports hide a message.
+create table if not exists public.message_reports (
+  message_id  uuid not null references public.messages (id) on delete cascade,
+  reporter_id uuid not null references public.profiles (id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  primary key (message_id, reporter_id)
+);
+
 create index if not exists games_starts_at_idx on public.games (starts_at);
+create index if not exists messages_game_idx on public.messages (game_id, created_at);
 create index if not exists signups_profile_idx on public.signups (profile_id);
 
 -- ---------------------------------------------------------------------------
@@ -84,6 +122,18 @@ create policy "Anyone can read games" on public.games for select to anon, authen
 
 drop policy if exists "Anyone can read signups" on public.signups;
 create policy "Anyone can read signups" on public.signups for select to anon, authenticated using (true);
+
+alter table public.messages        enable row level security;
+alter table public.checkins        enable row level security;
+alter table public.late_drops      enable row level security;
+alter table public.message_reports enable row level security;
+
+-- Check-ins and late drop-outs make up the reliability record, which is public
+drop policy if exists "Anyone can read check-ins" on public.checkins;
+create policy "Anyone can read check-ins" on public.checkins for select to anon, authenticated using (true);
+drop policy if exists "Anyone can read late drop-outs" on public.late_drops;
+create policy "Anyone can read late drop-outs" on public.late_drops for select to anon, authenticated using (true);
+-- message_reports has no read policy: nobody reads reports through the app
 
 -- ---------------------------------------------------------------------------
 -- Helpers
@@ -128,6 +178,37 @@ as $$
   select now() >= g.starts_at - interval '30 minutes'
      and (select count(*) from public.signups s where s.game_id = g.id and s.status = 'going') < g.min_players
 $$;
+
+-- Is the signed-in student playing, waitlisted or hosting this game?
+create or replace function public.in_game(p_game uuid)
+returns boolean
+language sql stable
+security definer set search_path = public
+as $$
+  select exists (
+    select 1 from profiles p
+    where p.user_id = auth.uid()
+      and (exists (select 1 from signups s where s.game_id = p_game and s.profile_id = p.id)
+           or exists (select 1 from games g where g.id = p_game and g.host_id = p.id))
+  )
+$$;
+
+-- Has the signed-in student reported this message? Then they stop seeing it.
+create or replace function public.reported_by_me(p_message uuid)
+returns boolean
+language sql stable
+security definer set search_path = public
+as $$
+  select exists (
+    select 1 from message_reports r join profiles p on p.id = r.reporter_id
+    where r.message_id = p_message and p.user_id = auth.uid()
+  )
+$$;
+
+-- A game's chat is for its players and host only
+drop policy if exists "Players read their game's chat" on public.messages;
+create policy "Players read their game's chat" on public.messages
+  for select to authenticated using (not hidden and public.in_game(game_id) and not public.reported_by_me(id));
 
 -- ---------------------------------------------------------------------------
 -- Actions (called from the app with supabase.rpc)
@@ -203,15 +284,19 @@ end;
 $$;
 
 -- Give up your spot. The first person on the waitlist takes it automatically.
-create or replace function public.leave_game(p_game uuid)
+-- Leaving less than 2 hours before the start goes on your record as a late
+-- drop-out, and the game's chat is told (with your reason, if you gave one).
+drop function if exists public.leave_game(uuid);
+create or replace function public.leave_game(p_game uuid, p_reason text default null)
 returns void
 language plpgsql
 security definer set search_path = public
 as $$
 declare
-  me   uuid := public.require_me();
+  me     uuid := public.require_me();
   g      games;
   v_next uuid;
+  v_name text;
 begin
   select * into g from games where id = p_game for update;
   if not found then
@@ -224,6 +309,14 @@ begin
   delete from signups where game_id = p_game and profile_id = me and status = 'going';
   if not found then
     return;
+  end if;
+
+  if now() >= g.starts_at - interval '2 hours' then
+    insert into late_drops (game_id, profile_id) values (p_game, me) on conflict do nothing;
+    select split_part(name, ' ', 1) into v_name from profiles where id = me;
+    insert into messages (game_id, profile_id, kind, body)
+    values (p_game, me, 'system', left(
+      v_name || ' can''t make it' || coalesce(' (' || nullif(trim(p_reason), '') || ')', '') || '.', 500));
   end if;
 
   select profile_id into v_next from signups
@@ -320,6 +413,88 @@ begin
 end;
 $$;
 
+-- Post in a game's chat. Open to its players and host until 3 hours after it ends.
+create or replace function public.post_message(p_game uuid, p_body text)
+returns uuid
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  me  uuid := public.require_me();
+  g   games;
+  id_ uuid;
+begin
+  select * into g from games where id = p_game;
+  if not found then
+    raise exception 'That game no longer exists.';
+  end if;
+  if not public.in_game(p_game) then
+    raise exception 'Join the game to use its chat.';
+  end if;
+  if now() > g.starts_at + make_interval(mins => g.duration_mins) + interval '3 hours' then
+    raise exception 'This chat has closed.';
+  end if;
+  if char_length(trim(coalesce(p_body, ''))) = 0 then
+    raise exception 'Write a message first.';
+  end if;
+  if char_length(trim(p_body)) > 500 then
+    raise exception 'Keep messages under 500 characters.';
+  end if;
+  insert into messages (game_id, profile_id, body) values (p_game, me, trim(p_body)) returning id into id_;
+  return id_;
+end;
+$$;
+
+-- Report a chat message. Two reports from different players hide it.
+create or replace function public.report_message(p_message uuid)
+returns void
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  me uuid := public.require_me();
+  m  messages;
+begin
+  select * into m from messages where id = p_message;
+  if not found or not public.in_game(m.game_id) then
+    raise exception 'That message isn''t available.';
+  end if;
+  if m.profile_id = me then
+    raise exception 'You can''t report your own message.';
+  end if;
+  insert into message_reports (message_id, reporter_id) values (p_message, me) on conflict do nothing;
+  update messages set hidden = true
+  where id = p_message and (select count(*) from message_reports where message_id = p_message) >= 2;
+end;
+$$;
+
+-- "I'm here": from 15 minutes before the start until the game ends
+create or replace function public.check_in(p_game uuid)
+returns void
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  me uuid := public.require_me();
+  g  games;
+begin
+  select * into g from games where id = p_game;
+  if not found then
+    raise exception 'That game no longer exists.';
+  end if;
+  if not exists (select 1 from signups where game_id = p_game and profile_id = me and status = 'going') then
+    raise exception 'Only players in this game can check in.';
+  end if;
+  if now() < g.starts_at - interval '15 minutes' then
+    raise exception 'Check-in opens 15 minutes before the start.';
+  end if;
+  if now() > g.starts_at + make_interval(mins => g.duration_mins) then
+    raise exception 'This game has finished.';
+  end if;
+  insert into checkins (game_id, profile_id) values (p_game, me) on conflict do nothing;
+end;
+$$;
+
 -- For the demo: copy the sample player Sam Carter's past games onto your own
 -- profile, so the history page has something to show on a new account.
 create or replace function public.demo_add_history()
@@ -340,6 +515,12 @@ begin
     and s.status = 'going' and g.starts_at < now()
   on conflict (game_id, profile_id) do nothing;
   get diagnostics added = row_count;
+  -- and that you turned up to them, like Sam did
+  insert into checkins (game_id, profile_id)
+  select c.game_id, me from checkins c
+  join profiles p on p.id = c.profile_id
+  where p.is_sample and p.name = 'Sam Carter'
+  on conflict do nothing;
   return added;
 end;
 $$;
@@ -351,7 +532,10 @@ $$;
 revoke execute on function public.require_me() from public, anon;
 revoke execute on function public.save_my_profile(text, text, boolean, text) from public, anon;
 revoke execute on function public.join_game(uuid) from public, anon;
-revoke execute on function public.leave_game(uuid) from public, anon;
+revoke execute on function public.leave_game(uuid, text) from public, anon;
+revoke execute on function public.post_message(uuid, text) from public, anon;
+revoke execute on function public.report_message(uuid) from public, anon;
+revoke execute on function public.check_in(uuid) from public, anon;
 revoke execute on function public.join_waitlist(uuid) from public, anon;
 revoke execute on function public.leave_waitlist(uuid) from public, anon;
 revoke execute on function public.host_game(uuid, text, text, text, timestamptz, integer, text, text, integer, integer, boolean) from public, anon;
@@ -360,7 +544,10 @@ revoke execute on function public.demo_add_history() from public, anon;
 
 grant execute on function public.save_my_profile(text, text, boolean, text) to authenticated;
 grant execute on function public.join_game(uuid) to authenticated;
-grant execute on function public.leave_game(uuid) to authenticated;
+grant execute on function public.leave_game(uuid, text) to authenticated;
+grant execute on function public.post_message(uuid, text) to authenticated;
+grant execute on function public.report_message(uuid) to authenticated;
+grant execute on function public.check_in(uuid) to authenticated;
 grant execute on function public.join_waitlist(uuid) to authenticated;
 grant execute on function public.leave_waitlist(uuid) to authenticated;
 grant execute on function public.host_game(uuid, text, text, text, timestamptz, integer, text, text, integer, integer, boolean) to authenticated;
@@ -375,7 +562,7 @@ do $$
 declare
   t text;
 begin
-  foreach t in array array['profiles', 'games', 'signups'] loop
+  foreach t in array array['profiles', 'games', 'signups', 'messages', 'checkins', 'late_drops'] loop
     if not exists (
       select 1 from pg_publication_tables
       where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t

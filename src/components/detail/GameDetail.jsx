@@ -3,6 +3,7 @@ import { formatDay, formatTime, gameEnd, gameStatus } from "../../store/gameUtil
 import Avatar from "../common/Avatar";
 import { NewcomerTag, VibeTag } from "../common/Badges";
 import Countdown from "./Countdown";
+import GameChat from "./GameChat";
 import JoinPanel from "./JoinPanel";
 import PlayerList from "./PlayerList";
 
@@ -99,6 +100,7 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
           </section>
 
           <PlayerList game={game} />
+          <GameChat game={game} />
         </div>
 
         <JoinPanel game={game} onNavigate={onNavigate} />

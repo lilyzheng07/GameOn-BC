@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { useGames } from "../../store/GameContext";
 import {
-  formatDeadline, gameStatus, isConfirmed, isFull, isOpen, playersNeeded, spotsLeft,
+  canCheckIn, formatDeadline, gameStatus, isConfirmed, isFull, isLateDrop, isOpen, playersNeeded, spotsLeft,
 } from "../../store/gameUtils";
 import { downloadIcs } from "../../store/calendar";
 import { SlotPips } from "../common/Badges";
@@ -9,11 +10,16 @@ import { SlotPips } from "../common/Badges";
 export default function JoinPanel({ game, onNavigate }) {
   const {
     currentUser, users, sports, locations, auth,
-    joinGame, leaveGame, joinWaitlist, leaveWaitlist, cancelGame, notify,
+    joinGame, leaveGame, joinWaitlist, leaveWaitlist, cancelGame, checkIn, notify, now,
   } = useGames();
+  // Leaving less than 2 hours before the start: ask for an optional reason first
+  const [leaving, setLeaving] = useState(false);
+  const [reason, setReason] = useState(null);
   const me = currentUser.id;
   const hosting = game.hostId === me;
   const going = game.playerIds.includes(me);
+  const checkedIn = (game.checkedInIds ?? []).includes(me);
+  const checkInOpen = (going || hosting) && canCheckIn(game, now);
   const waitPos = game.waitlistIds.indexOf(me) + 1;
   const status = gameStatus(game);
   const deadline = formatDeadline(game);
@@ -52,12 +58,28 @@ export default function JoinPanel({ game, onNavigate }) {
     }
   };
 
-  const handleLeave = () => {
-    leaveGame(game.id);
+  const leave = why => {
+    leaveGame(game.id, why);
+    setLeaving(false);
+    setReason(null);
     notify(game.waitlistIds.length > 0
       ? "Spot released and passed to the next person on the waitlist."
       : "Spot released. The group has been told, no awkward messages needed.");
   };
+  const handleLeave = () => (isLateDrop(game, now) ? setLeaving(true) : leave(null));
+
+  const handleCheckIn = () => {
+    checkIn(game.id);
+    notify("Checked in. Have a good game!");
+  };
+
+  const checkInButton = checkInOpen && (checkedIn ? (
+    <button className="btn btn-block btn-done" disabled>✓ Checked in</button>
+  ) : (
+    <button className="btn btn-block btn-primary" onClick={handleCheckIn}>I'm here: check in</button>
+  ));
+
+  const REASONS = ["Sick", "Class or work", "Running too late", "Something came up"];
 
   return (
     <aside className="join-panel stripes-deep">
@@ -74,10 +96,24 @@ export default function JoinPanel({ game, onNavigate }) {
 
       <p className="join-explain">{explanation}</p>
 
-      {!open ? (
+      {leaving ? (
+        <div className="leave-reason">
+          <p>
+            It's less than 2 hours to the start, so this shows on your profile as a late drop-out.
+            Tell the group why? (optional)
+          </p>
+          <div className="chips">
+            {REASONS.map(r => (
+              <button key={r} className="chip" aria-pressed={reason === r} onClick={() => setReason(reason === r ? null : r)}>{r}</button>
+            ))}
+          </div>
+          <button className="btn btn-block btn-primary" onClick={() => leave(reason)}>Leave game</button>
+          <button className="btn btn-block btn-ghost" onClick={() => { setLeaving(false); setReason(null); }}>Stay in</button>
+        </div>
+      ) : !open ? (
         status.key === "cancelled" ? (
           <button className="btn btn-block btn-primary" onClick={() => onNavigate("find")}>Find another game</button>
-        ) : (
+        ) : checkInButton || (
           <button className="btn btn-block btn-done" disabled>
             {going || hosting ? "✓ You're playing" : "Joining is closed"}
           </button>
@@ -88,7 +124,7 @@ export default function JoinPanel({ game, onNavigate }) {
         </button>
       ) : hosting ? (
         <>
-          <button className="btn btn-block btn-done" disabled>You're hosting</button>
+          {checkInButton || <button className="btn btn-block btn-done" disabled>You're hosting</button>}
           <button
             className="btn btn-block btn-ghost danger"
             onClick={() => { cancelGame(game.id); notify("Game cancelled. Everyone who joined has been told."); onNavigate("find"); }}
@@ -98,7 +134,7 @@ export default function JoinPanel({ game, onNavigate }) {
         </>
       ) : going ? (
         <>
-          <button className="btn btn-block btn-done" disabled>✓ You're going</button>
+          {checkInButton || <button className="btn btn-block btn-done" disabled>✓ You're going</button>}
           <button className="btn btn-block btn-ghost" onClick={handleLeave}>Can't make it</button>
         </>
       ) : waitPos > 0 ? (

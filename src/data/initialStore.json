@@ -350,7 +350,10 @@
         "u13"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "g02",
@@ -371,7 +374,10 @@
         "u30"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "g03",
@@ -397,7 +403,25 @@
       "waitlistIds": [
         "u23"
       ],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [],
+      "lateDropIds": [],
+      "messages": [
+        {
+          "id": "g03-m1",
+          "userId": "u17",
+          "kind": "chat",
+          "body": "Winners stay on, games to 11.",
+          "minutesAgo": 120
+        },
+        {
+          "id": "g03-m2",
+          "userId": "u18",
+          "kind": "chat",
+          "body": "Might be 5 min late, start without me.",
+          "minutesAgo": 90
+        }
+      ]
     },
     {
       "id": "g04",
@@ -418,7 +442,10 @@
         "u16"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": false
+      "newcomersWelcome": false,
+      "checkedInIds": [],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "g05",
@@ -443,7 +470,10 @@
         "u20"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "g06",
@@ -470,7 +500,32 @@
         "u10"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [],
+      "lateDropIds": [],
+      "messages": [
+        {
+          "id": "g06-m1",
+          "userId": "u02",
+          "kind": "chat",
+          "body": "Court 3 is booked from 2. I'll bring two balls.",
+          "minutesAgo": 300
+        },
+        {
+          "id": "g06-m2",
+          "userId": "u03",
+          "kind": "chat",
+          "body": "First time playing here, see you all Sunday!",
+          "minutesAgo": 240
+        },
+        {
+          "id": "g06-m3",
+          "userId": "u02",
+          "kind": "chat",
+          "body": "Welcome! We rotate every set, so no pressure.",
+          "minutesAgo": 230
+        }
+      ]
     },
     {
       "id": "g07",
@@ -490,7 +545,10 @@
         "u13"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "g08",
@@ -516,7 +574,18 @@
         "u24"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": false
+      "newcomersWelcome": false,
+      "checkedInIds": [],
+      "lateDropIds": [],
+      "messages": [
+        {
+          "id": "g08-m1",
+          "userId": "u10",
+          "kind": "chat",
+          "body": "Warm-up at 6:15, first serve 6:30 sharp.",
+          "minutesAgo": 600
+        }
+      ]
     },
     {
       "id": "p01",
@@ -540,7 +609,16 @@
         "u27"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [
+        "u17",
+        "u01",
+        "u18",
+        "u07",
+        "u13"
+      ],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "p02",
@@ -566,7 +644,18 @@
         "u05"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [
+        "u02",
+        "u01",
+        "u03",
+        "u08",
+        "u23",
+        "u10",
+        "u05"
+      ],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "p03",
@@ -588,7 +677,17 @@
         "u22"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [
+        "u07",
+        "u01",
+        "u13",
+        "u22"
+      ],
+      "lateDropIds": [
+        "u12"
+      ],
+      "messages": []
     },
     {
       "id": "p04",
@@ -610,7 +709,15 @@
         "u26"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [
+        "u29",
+        "u01",
+        "u16",
+        "u26"
+      ],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "p05",
@@ -634,7 +741,16 @@
         "u24"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [
+        "u17",
+        "u01",
+        "u18",
+        "u27",
+        "u05"
+      ],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "p06",
@@ -660,7 +776,21 @@
         "u25"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [
+        "u10",
+        "u01",
+        "u02",
+        "u08",
+        "u05",
+        "u15",
+        "u20",
+        "u25"
+      ],
+      "lateDropIds": [
+        "u23"
+      ],
+      "messages": []
     },
     {
       "id": "p07",
@@ -682,7 +812,15 @@
         "u13"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [
+        "u11",
+        "u01",
+        "u12",
+        "u13"
+      ],
+      "lateDropIds": [],
+      "messages": []
     },
     {
       "id": "p08",
@@ -710,7 +848,20 @@
         "u17"
       ],
       "waitlistIds": [],
-      "newcomersWelcome": true
+      "newcomersWelcome": true,
+      "checkedInIds": [
+        "u06",
+        "u22",
+        "u24",
+        "u25",
+        "u27",
+        "u20",
+        "u15",
+        "u14",
+        "u17"
+      ],
+      "lateDropIds": [],
+      "messages": []
     }
   ]
 }

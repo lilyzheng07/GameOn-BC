@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import initialStore from "../data/initialStore.json";
 import { supabase } from "../lib/supabase";
-import { hydrateGames } from "./gameUtils";
+import { firstName, hydrateGames, isLateDrop } from "./gameUtils";
 import { call, fetchAll, hostArgs, subscribe } from "./remote";
 import { clearSavedGames, loadGames, saveGames } from "./storage";
 
@@ -49,13 +49,34 @@ function reducer(state, action) {
 
     case "LEAVE":
       // The first person on the waitlist takes the freed spot automatically.
+      // Less than 2 hours before the start, it's a late drop-out and the chat is told.
       return update(g => {
         const playerIds = g.playerIds.filter(id => id !== userId);
         const [next, ...rest] = g.waitlistIds;
-        return next
+        const left = next
           ? { ...g, playerIds: [...playerIds, next], waitlistIds: rest }
           : { ...g, playerIds };
+        if (!isLateDrop(g, action.at)) return left;
+        const reason = action.reason?.trim();
+        return {
+          ...left,
+          lateDropIds: [...(g.lateDropIds ?? []).filter(id => id !== userId), userId],
+          messages: [...(g.messages ?? []), {
+            id: `local-${action.at}`, userId, kind: "system", at: action.at,
+            body: `${action.name} can't make it${reason ? ` (${reason})` : ""}.`,
+          }],
+        };
       });
+
+    case "POST_MESSAGE":
+      return update(g => ({ ...g, messages: [...(g.messages ?? []), action.message] }));
+
+    // Reported messages disappear for you straight away
+    case "HIDE_MESSAGE":
+      return update(g => ({ ...g, messages: (g.messages ?? []).filter(m => m.id !== action.messageId) }));
+
+    case "CHECK_IN":
+      return update(g => ({ ...g, checkedInIds: [...new Set([...(g.checkedInIds ?? []), userId])] }));
 
     case "JOIN_WAITLIST":
       return update(g => ({ ...g, waitlistIds: [...g.waitlistIds, userId] }));
@@ -64,7 +85,7 @@ function reducer(state, action) {
       return update(g => ({ ...g, waitlistIds: g.waitlistIds.filter(id => id !== userId) }));
 
     case "HOST":
-      return { ...state, games: [action.game, ...state.games] };
+      return { ...state, games: [{ messages: [], checkedInIds: [], lateDropIds: [], ...action.game }, ...state.games] };
 
     case "CANCEL":
       return { ...state, games: state.games.filter(g => g.id !== gameId) };
@@ -182,7 +203,15 @@ export function GameProvider({ children }) {
 
   const actions = useMemo(() => ({
     joinGame: gameId => act({ type: "JOIN", gameId, userId: me }, "join_game", { p_game: gameId }),
-    leaveGame: gameId => act({ type: "LEAVE", gameId, userId: me }, "leave_game", { p_game: gameId }),
+    // reason: optional, only asked for when leaving less than 2 hours before the start
+    leaveGame: (gameId, reason = null) => act(
+      { type: "LEAVE", gameId, userId: me, reason, name: firstName(currentUser.name), at: Date.now() },
+      "leave_game", { p_game: gameId, p_reason: reason }),
+    postMessage: (gameId, body) => act(
+      { type: "POST_MESSAGE", gameId, message: { id: `local-${Date.now()}`, userId: me, kind: "chat", body: body.trim(), at: Date.now() } },
+      "post_message", { p_game: gameId, p_body: body }),
+    reportMessage: (gameId, messageId) => act({ type: "HIDE_MESSAGE", gameId, messageId }, "report_message", { p_message: messageId }),
+    checkIn: gameId => act({ type: "CHECK_IN", gameId, userId: me }, "check_in", { p_game: gameId }),
     joinWaitlist: gameId => act({ type: "JOIN_WAITLIST", gameId, userId: me }, "join_waitlist", { p_game: gameId }),
     leaveWaitlist: gameId => act({ type: "LEAVE_WAITLIST", gameId, userId: me }, "leave_waitlist", { p_game: gameId }),
     hostGame: game => act({ type: "HOST", game }, "host_game", hostArgs(game)),
@@ -204,7 +233,7 @@ export function GameProvider({ children }) {
         .catch(error => notify(error.message))
         .finally(load);
     },
-  }), [act, me, signedIn, notify, load]);
+  }), [act, me, currentUser.name, signedIn, notify, load]);
 
   const auth = useMemo(() => ({
     online: ONLINE,

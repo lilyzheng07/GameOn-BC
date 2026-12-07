@@ -1,11 +1,12 @@
 import { useGames } from "../../store/GameContext";
 import { isFirstTimer, playerLine } from "../../store/gameUtils";
+import { reliability } from "../../store/insights";
 import Avatar from "../common/Avatar";
 
 // The sign-up sheet: numbered lines in the order people joined, a line drawn
 // where the game reaches its minimum, then open lines up to the maximum.
 export default function PlayerList({ game }) {
-  const { users, currentUser, openPlayer } = useGames();
+  const { users, currentUser, openPlayer, games, now } = useGames();
   const players = game.playerIds.map(id => users[id]);
   const firstTimers = players.filter(isFirstTimer).length;
 
@@ -36,6 +37,8 @@ export default function PlayerList({ game }) {
                 <span className="line-tags">
                   {p.id === game.hostId && <span className="tag tag-host">Host</span>}
                   {isFirstTimer(p) && <span className="tag tag-new">First game</span>}
+                  {reliability(games, p.id, now).reliable && <span className="tag tag-reliable">Reliable</span>}
+                  {(game.checkedInIds ?? []).includes(p.id) && <span className="tag tag-here">Checked in</span>}
                 </span>
               </>
             ) : (

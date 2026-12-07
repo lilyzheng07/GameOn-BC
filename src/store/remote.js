@@ -19,11 +19,26 @@ function check({ data, error }) {
 
 export async function fetchAll(now = Date.now()) {
   const since = new Date(now - HISTORY_DAYS * DAY).toISOString();
-  const [profiles, games, signups] = (await Promise.all([
+  const [profiles, games, signups, messages, checkins, drops] = (await Promise.all([
     supabase.from("profiles").select("id, user_id, name, year, is_exchange, home, games_played, is_sample"),
     supabase.from("games").select("*").gte("starts_at", since).order("starts_at"),
     supabase.from("signups").select("game_id, profile_id, status").order("created_at"),
+    // Only the chats of games you're in come back: the database's rules filter the rest
+    supabase.from("messages").select("id, game_id, profile_id, kind, body, created_at").gte("created_at", since).order("created_at"),
+    supabase.from("checkins").select("game_id, profile_id"),
+    supabase.from("late_drops").select("game_id, profile_id"),
   ])).map(check);
+
+  const byGame = (rows, map) => {
+    const out = {};
+    for (const r of rows) (out[r.game_id] ??= []).push(map(r));
+    return out;
+  };
+  const chats = byGame(messages, m => ({
+    id: m.id, userId: m.profile_id, kind: m.kind, body: m.body, at: Date.parse(m.created_at),
+  }));
+  const here = byGame(checkins, c => c.profile_id);
+  const late = byGame(drops, d => d.profile_id);
 
   const lists = {};
   for (const s of signups) {
@@ -46,6 +61,9 @@ export async function fetchAll(now = Date.now()) {
     newcomersWelcome: g.newcomers_welcome,
     playerIds: lists[g.id]?.going ?? [],
     waitlistIds: lists[g.id]?.waiting ?? [],
+    messages: chats[g.id] ?? [],
+    checkedInIds: here[g.id] ?? [],
+    lateDropIds: late[g.id] ?? [],
   }));
 
   // Games played: finished games that went ahead. Sample players keep the
@@ -91,7 +109,7 @@ export const hostArgs = game => ({
 // Tell the app whenever anyone changes a game, a sign-up or a profile
 export function subscribe(onChange) {
   const channel = supabase.channel("gameon-live");
-  for (const table of ["games", "signups", "profiles"]) {
+  for (const table of ["games", "signups", "profiles", "messages", "checkins", "late_drops"]) {
     channel.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
   }
   channel.subscribe();

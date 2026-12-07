@@ -120,3 +120,27 @@ export function summary(h, { sports, vibes }) {
   const time = TIMES.find(t => t.id === h.topTime);
   return `Mostly ${sports[h.topSport].name.toLowerCase()}, ${time.sentence}, usually ${vibes[h.topVibe].label.toLowerCase()}.`;
 }
+
+// The reliability record: did you turn up to the games you were in?
+// Only games where check-in was used count (someone checked in), so nobody
+// gets marked absent for a game where nobody used it.
+export function reliability(games, id, now) {
+  let showed = 0, missed = 0, late = 0;
+  for (const g of games) {
+    if (g.lateDropIds?.includes(id)) late += 1;
+    if (gameEnd(g) > now || isCancelled(g, now) || !g.playerIds.includes(id)) continue;
+    if (!g.checkedInIds?.length) continue;
+    if (g.checkedInIds.includes(id)) showed += 1;
+    else missed += 1;
+  }
+  const total = showed + missed;
+  return { showed, total, late, reliable: total >= 3 && showed / total >= 0.8 && late <= 1 };
+}
+
+export function reliabilityLine(r) {
+  if (r.total === 0 && r.late === 0) return "No check-ins yet";
+  const parts = [];
+  if (r.total > 0) parts.push(`Showed up to ${r.showed} of ${r.total} game${r.total === 1 ? "" : "s"}`);
+  if (r.late > 0) parts.push(`${r.late} late drop-out${r.late === 1 ? "" : "s"}`);
+  return parts.join(" · ");
+}

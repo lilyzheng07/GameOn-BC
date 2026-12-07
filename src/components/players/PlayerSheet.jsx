@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useGames } from "../../store/GameContext";
 import { formatDay, formatTime, isFirstTimer, playerLine } from "../../store/gameUtils";
-import { habits, playedGames, summary } from "../../store/insights";
+import { habits, playedGames, reliability, reliabilityLine, summary } from "../../store/insights";
 import Avatar from "../common/Avatar";
 
 /*
@@ -23,6 +23,7 @@ export default function PlayerSheet({ onNavigate, onOpenGame }) {
 
   const played = useMemo(() => (player ? playedGames(games, player.id, now) : []), [games, player, now]);
   const h = useMemo(() => habits(played, player?.id), [played, player]);
+  const record = useMemo(() => (player ? reliability(games, player.id, now) : null), [games, player, now]);
   const together = auth.signedIn && !isMe ? played.filter(g => g.playerIds.includes(currentUser.id)).length : 0;
 
   useEffect(() => {
@@ -68,6 +69,12 @@ export default function PlayerSheet({ onNavigate, onOpenGame }) {
             <p><strong>{together}</strong><span>played with you</span></p>
           )}
         </div>
+
+        {/* The reliability record: turning up, and dropping out late */}
+        <p className="player-record">
+          {record.reliable && <span className="tag tag-reliable">Reliable</span>}
+          {reliabilityLine(record)}
+        </p>
 
         {h.total > 0 ? (
           <>

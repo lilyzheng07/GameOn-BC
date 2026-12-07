@@ -5,7 +5,7 @@
 -- everything: it ends with an error on purpose, because an error rolls back
 -- every change. So the result shows as an error that reads, for example:
 --
---   ERROR: GameOn tests: 34 passed, 0 failed.
+--   ERROR: GameOn tests: 52 passed, 0 failed.
 --
 -- Any failures are listed after that line. Nothing is ever saved.
 
@@ -18,6 +18,9 @@ declare
   h1 uuid := '0e2e0000-0000-4000-8000-0000000000a1';  -- A's 2-player game
   h2 uuid := '0e2e0000-0000-4000-8000-0000000000a2';  -- A's 4-player game, room left
   h3 uuid := '0e2e0000-0000-4000-8000-0000000000a3';  -- kept through a demo reset
+  h4 uuid := '0e2e0000-0000-4000-8000-0000000000a4';  -- starts within 2 hours: late drop-outs
+  msg uuid;
+  ended uuid;
   started uuid;
   soon uuid;
   pa uuid; pb uuid; pc uuid;
@@ -231,6 +234,8 @@ begin
   n := public.demo_add_history();
   perform pg_temp.admin();
   if n > 0 then passed := passed + 1; else failures := failures || E'\n- Sample history is added to a new account'; end if;
+  select count(*) into n from checkins where profile_id = pb;
+  if n > 0 then passed := passed + 1; else failures := failures || E'\n- Sample history includes check-ins'; end if;
 
   perform pg_temp.be(b, 'b@bc.edu');
   n := public.demo_add_history();
@@ -254,14 +259,133 @@ begin
   perform pg_temp.admin();
   if r like '%permission denied%' then passed := passed + 1; else failures := failures || E'\n- Nobody can call the seed directly: ' || r; end if;
 
-  -- 8. Set-up checks
+  -- 8. Game chat
+  perform pg_temp.be(a, 'a@bc.edu');
+  r := pg_temp.try(format($q$select public.post_message(%L, 'Bring water, it''s warm in there')$q$, h2));
+  perform pg_temp.admin();
+  select id into msg from messages where game_id = h2 and kind = 'chat' limit 1;
+  if r = 'ok' and msg is not null then passed := passed + 1; else failures := failures || E'\n- The host can post in the game chat: ' || r; end if;
+
+  perform pg_temp.be(null, null);
+  select count(*) into n from public.messages;
+  perform pg_temp.admin();
+  if n = 0 then passed := passed + 1; else failures := failures || E'\n- Signed-out visitors see no chat messages'; end if;
+
+  perform pg_temp.be(b, 'b@bc.edu');
+  select count(*) into n from public.messages where game_id = h2;
+  r := pg_temp.try(format($q$select public.post_message(%L, 'hi')$q$, h2));
+  perform pg_temp.admin();
+  if n = 0 and r like '%Join the game%' then passed := passed + 1;
+  else failures := failures || E'\n- Students not in a game can''t read or post in its chat: ' || n || ' / ' || r; end if;
+
+  perform pg_temp.be(b, 'b@bc.edu');
+  perform public.join_game(h2);
+  select count(*) into n from public.messages where game_id = h2;
+  r := pg_temp.try(format($q$select public.post_message(%L, 'See you there')$q$, h2));
+  perform pg_temp.admin();
+  if n = 1 and r = 'ok' then passed := passed + 1; else failures := failures || E'\n- After joining, a player reads and posts in the chat: ' || n || ' / ' || r; end if;
+
+  perform pg_temp.be(b, 'b@bc.edu');
+  r := pg_temp.try(format($q$select public.post_message(%L, '   ')$q$, h2));
+  perform pg_temp.admin();
+  if r like '%Write a message%' then passed := passed + 1; else failures := failures || E'\n- Empty messages are refused: ' || r; end if;
+
+  perform pg_temp.be(b, 'b@bc.edu');
+  r := pg_temp.try(format('select public.post_message(%L, %L)', h2, repeat('x', 501)));
+  perform pg_temp.admin();
+  if r like '%500%' then passed := passed + 1; else failures := failures || E'\n- Messages over 500 characters are refused: ' || r; end if;
+
+  insert into games (sport_id, title, location_id, starts_at, duration_mins, vibe_id, min_players, max_players, host_id)
+  values ('tennis', 'E2E long ago', 'l05', now() - interval '6 hours', 60, 'chill', 2, 4, pb) returning id into ended;
+  insert into signups values (ended, pb, 'going', now() - interval '7 hours');
+  perform pg_temp.be(b, 'b@bc.edu');
+  r := pg_temp.try(format($q$select public.post_message(%L, 'late')$q$, ended));
+  perform pg_temp.admin();
+  if r like '%closed%' then passed := passed + 1; else failures := failures || E'\n- The chat closes 3 hours after the game: ' || r; end if;
+
+  perform pg_temp.be(a, 'a@bc.edu');
+  r := pg_temp.try(format('select public.report_message(%L)', msg));
+  perform pg_temp.admin();
+  if r like '%your own%' then passed := passed + 1; else failures := failures || E'\n- You can''t report your own message: ' || r; end if;
+
+  perform pg_temp.be(c, 'c@bc.edu');
+  r := pg_temp.try(format('select public.report_message(%L)', msg));
+  perform pg_temp.admin();
+  if r like '%isn''t available%' then passed := passed + 1;
+  else failures := failures || E'\n- Only players in the game can report its messages: ' || r; end if;
+
+  perform pg_temp.be(c, 'c@bc.edu');
+  perform public.join_game(h2);
+  perform public.report_message(msg);
+  perform pg_temp.admin();
+  if not (select hidden from messages where id = msg) then passed := passed + 1;
+  else failures := failures || E'\n- One report alone doesn''t hide a message'; end if;
+
+  perform pg_temp.be(c, 'c@bc.edu');
+  select count(*) into n from public.messages where id = msg;
+  perform pg_temp.be(b, 'b@bc.edu');
+  select n * 10 + count(*) into n from public.messages where id = msg;
+  perform pg_temp.admin();
+  if n = 1 then passed := passed + 1;
+  else failures := failures || E'\n- The reporter stops seeing a message they reported; others still do: ' || n; end if;
+
+  perform pg_temp.be(b, 'b@bc.edu');
+  perform public.report_message(msg);
+  select count(*) into n from public.messages where id = msg;
+  perform pg_temp.admin();
+  if (select hidden from messages where id = msg) and n = 0 then passed := passed + 1;
+  else failures := failures || E'\n- Two reports hide a message from everyone'; end if;
+
+  -- 9. Check-in and late drop-outs
+  perform pg_temp.be(b, 'b@bc.edu');
+  r := pg_temp.try(format('select public.check_in(%L)', h2));
+  perform pg_temp.admin();
+  if r like '%opens 15 minutes%' then passed := passed + 1; else failures := failures || E'\n- Check-in doesn''t open early: ' || r; end if;
+
+  insert into signups values (started, pb, 'going', now() - interval '1 day');
+  perform pg_temp.be(b, 'b@bc.edu');
+  r := pg_temp.try(format('select public.check_in(%L)', started));
+  perform pg_temp.admin();
+  if r = 'ok' and exists (select 1 from checkins where game_id = started and profile_id = pb) then passed := passed + 1;
+  else failures := failures || E'\n- A player checks in during the game: ' || r; end if;
+
+  perform pg_temp.be(a, 'a@bc.edu');
+  r := pg_temp.try(format('select public.check_in(%L)', started));
+  perform pg_temp.admin();
+  if r like '%Only players%' then passed := passed + 1; else failures := failures || E'\n- Only the game''s players can check in: ' || r; end if;
+
+  perform pg_temp.be(null, null);
+  select count(*) into n from public.checkins;
+  perform pg_temp.admin();
+  if n > 0 then passed := passed + 1; else failures := failures || E'\n- Check-ins are public, for the reliability record'; end if;
+
+  perform pg_temp.be(a, 'a@bc.edu');
+  perform public.host_game(h4, 'basketball', 'E2E tonight', 'l01', now() + interval '1 hour', 60, 'chill', 'Test', 2, 6, true);
+  perform pg_temp.be(b, 'b@bc.edu');
+  perform public.join_game(h4);
+  r := pg_temp.try(format('select public.leave_game(%L, %L)', h4, 'Sick'));
+  perform pg_temp.admin();
+  if r = 'ok' and exists (select 1 from late_drops where game_id = h4 and profile_id = pb)
+     and exists (select 1 from messages where game_id = h4 and kind = 'system' and body = 'Test can''t make it (Sick).') then passed := passed + 1;
+  else failures := failures || E'\n- Leaving within 2 hours records a late drop-out and tells the chat: ' || r; end if;
+
+  perform pg_temp.be(c, 'c@bc.edu');
+  perform public.join_game(h3);
+  r := pg_temp.try(format('select public.leave_game(%L)', h3));
+  perform pg_temp.admin();
+  if r = 'ok' and not exists (select 1 from late_drops where game_id = h3 and profile_id = pc) then passed := passed + 1;
+  else failures := failures || E'\n- Leaving early is free: ' || r; end if;
+
+  -- 10. Set-up checks
   select count(*) into n from pg_class
-  where relnamespace = 'public'::regnamespace and relname in ('profiles', 'games', 'signups') and relrowsecurity;
-  if n = 3 then passed := passed + 1; else failures := failures || E'\n- Row level security is on for all three tables'; end if;
+  where relnamespace = 'public'::regnamespace and relrowsecurity
+    and relname in ('profiles', 'games', 'signups', 'messages', 'checkins', 'late_drops', 'message_reports');
+  if n = 7 then passed := passed + 1; else failures := failures || E'\n- Row level security is on for all seven tables'; end if;
 
   select count(*) into n from pg_publication_tables
-  where pubname = 'supabase_realtime' and schemaname = 'public' and tablename in ('profiles', 'games', 'signups');
-  if n = 3 then passed := passed + 1; else failures := failures || E'\n- Live updates are on for all three tables'; end if;
+  where pubname = 'supabase_realtime' and schemaname = 'public'
+    and tablename in ('profiles', 'games', 'signups', 'messages', 'checkins', 'late_drops');
+  if n = 6 then passed := passed + 1; else failures := failures || E'\n- Live updates are on for all six tables'; end if;
 
   raise exception 'GameOn tests: % passed, % failed.%', passed,
     (length(failures) - length(replace(failures, E'\n', ''))), failures

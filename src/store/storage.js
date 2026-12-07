@@ -2,7 +2,8 @@
 // survive a refresh. Wrapped in try/catch because storage can be full,
 // disabled (private browsing) or hold data from an older version of the app.
 
-const KEY = "gameon-bc:v1";
+// v3: the sample data gained chat messages, check-ins and late drop-outs
+const KEY = "gameon-bc:v3";
 
 export function loadGames() {
   try {

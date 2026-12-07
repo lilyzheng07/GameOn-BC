@@ -23,8 +23,15 @@ function daysUntil(weekday, now) {
 }
 
 export function hydrateGames(rawGames, now = Date.now()) {
-  return rawGames.map(({ dayOffset, weekday, time, startsInMinutes, ...game }) => {
+  return rawGames.map(({ dayOffset, daysAgo, weekday, time, startsInMinutes, ...raw }) => {
     let startsAt;
+    // Chat messages are stored as "minutes ago", so they stay recent too
+    const game = {
+      ...raw,
+      messages: (raw.messages ?? []).map(({ minutesAgo, ...m }) => ({ ...m, at: now - minutesAgo * 60000 })),
+    };
+    // Past games (for the history page) stay in the past
+    if (daysAgo !== undefined) return { ...game, startsAt: atLocalTime(-daysAgo, time, now) };
     // Weekly games named after their day ("Sunday volleyball") land on that weekday
     if (weekday !== undefined) dayOffset = daysUntil(weekday, now);
     // "Starting soon" demo games: relative to now, rounded to the half hour,
@@ -108,6 +115,35 @@ export function countdown(ts, now = Date.now()) {
 }
 
 export const isFirstTimer = user => user.gamesPlayed === 0;
+
+// Leaving less than 2 hours before the start counts as a late drop-out
+export const LATE_DROP_MS = 2 * 60 * 60 * 1000;
+export const isLateDrop = (game, now = Date.now()) => game.startsAt - now <= LATE_DROP_MS;
+// "I'm here": from 15 minutes before the start until the game ends
+export const canCheckIn = (game, now = Date.now()) =>
+  now >= game.startsAt - 15 * 60 * 1000 && now <= gameEnd(game);
+// A game's chat stays open until 3 hours after it ends
+export const chatOpen = (game, now = Date.now()) => now <= gameEnd(game) + 3 * 60 * 60 * 1000;
+
+// "Class of 2027", "Graduate student"
+export const yearLabel = year =>
+  /^\d{4}$/.test(year ?? "") ? `Class of ${year}` : year === "Graduate" ? "Graduate student" : "";
+
+// The line under a player's name: "Exchange student · Class of 2027 · from Lyon, France"
+export function playerLine(user) {
+  return [
+    user.exchange && "Exchange student",
+    yearLabel(user.year),
+    user.home && `from ${user.home}`,
+  ].filter(Boolean).join(" · ");
+}
+
+// The years a current student can graduate in: this academic year's seniors to its freshmen
+export function gradYears(now = Date.now()) {
+  const d = new Date(now);
+  const first = d.getFullYear() + (d.getMonth() >= 5 ? 1 : 0); // from June, seniors graduate next year
+  return [0, 1, 2, 3].map(i => String(first + i));
+}
 
 export const firstName = name => name.split(" ")[0];
 

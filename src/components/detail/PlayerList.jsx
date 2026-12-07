@@ -1,11 +1,12 @@
 import { useGames } from "../../store/GameContext";
-import { isFirstTimer } from "../../store/gameUtils";
+import { isFirstTimer, playerLine } from "../../store/gameUtils";
+import { reliability } from "../../store/insights";
 import Avatar from "../common/Avatar";
 
 // The sign-up sheet: numbered lines in the order people joined, a line drawn
 // where the game reaches its minimum, then open lines up to the maximum.
 export default function PlayerList({ game }) {
-  const { users, currentUser } = useGames();
+  const { users, currentUser, openPlayer, games, now } = useGames();
   const players = game.playerIds.map(id => users[id]);
   const firstTimers = players.filter(isFirstTimer).length;
 
@@ -28,13 +29,16 @@ export default function PlayerList({ game }) {
             {p ? (
               <>
                 <Avatar name={p.name} size={28} />
-                <span className="line-name">
+                {/* Tap a name to see who they are and how they play */}
+                <button className="line-name line-name-button" onClick={() => openPlayer(p.id)}>
                   {p.id === currentUser.id ? `${p.name} (you)` : p.name}
-                  <small>{p.year}, from {p.home}</small>
-                </span>
+                  <small>{playerLine(p)}</small>
+                </button>
                 <span className="line-tags">
                   {p.id === game.hostId && <span className="tag tag-host">Host</span>}
                   {isFirstTimer(p) && <span className="tag tag-new">First game</span>}
+                  {reliability(games, p.id, now).reliable && <span className="tag tag-reliable">Reliable</span>}
+                  {(game.checkedInIds ?? []).includes(p.id) && <span className="tag tag-here">Checked in</span>}
                 </span>
               </>
             ) : (

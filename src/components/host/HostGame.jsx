@@ -37,7 +37,7 @@ function localTimestamp(dateValue, timeValue) {
 }
 
 export default function HostGame({ onOpenGame }) {
-  const { sportList, vibeList, locationList, currentUser, hostGame, notify } = useGames();
+  const { sportList, vibeList, locationList, currentUser, hostGame, notify, auth } = useGames();
   const [form, setForm] = useState(() => initialForm(sportList));
   const [errors, setErrors] = useState({});
   const [previewNow] = useState(() => Date.now());
@@ -98,9 +98,14 @@ export default function HostGame({ onOpenGame }) {
   const submit = event => {
     event.preventDefault();
     if (!validate()) return;
+    if (!auth.signedIn) {
+      auth.openSignIn();
+      return;
+    }
 
     const game = {
-      id: `g${Date.now()}`,
+      // A real unique id: online, the database stores the game under it
+      id: globalThis.crypto?.randomUUID?.() ?? `g${Date.now()}`,
       sportId: form.sportId,
       title: form.title.trim(),
       locationId: form.locationId,
@@ -215,7 +220,7 @@ export default function HostGame({ onOpenGame }) {
             <span><strong>Newcomers welcome</strong><small>Make it easier for someone new to join.</small></span>
           </label>
 
-          <button className="btn btn-primary host-submit" type="submit">Post game</button>
+          <button className="btn btn-primary host-submit" type="submit">{auth.signedIn ? "Post game" : "Sign in to post your game"}</button>
         </form>
 
         <aside className="host-preview">

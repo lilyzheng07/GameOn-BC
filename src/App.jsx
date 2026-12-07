@@ -19,17 +19,19 @@ export default function App() {
 
   const navigate = page => go(page);
   const openGame = gameId => go("detail", gameId);
+  const openChat = gameId => go("detail", gameId, "chat");
 
   // Braces matter: an effect must not return scrollTo's result (React would treat it as cleanup)
+  // (Opening a game's chat scrolls to the chat instead: GameChat does that)
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (!route.section) window.scrollTo(0, 0);
   }, [route]);
 
   return (
     <GameProvider>
       <Header page={route.page} onNavigate={navigate} />
 
-      <Screens route={route} openGame={openGame} navigate={navigate} back={back} />
+      <Screens route={route} openGame={openGame} openChat={openChat} navigate={navigate} back={back} />
 
       <Footer onNavigate={navigate} />
       <Toast />
@@ -41,7 +43,7 @@ export default function App() {
 
 // Online, the games come from the database: wait for the first load
 // rather than flashing "no games" empty states
-function Screens({ route, openGame, navigate, back }) {
+function Screens({ route, openGame, openChat, navigate, back }) {
   const { loadState, reload } = useGames();
 
   if (loadState === "loading") {
@@ -61,10 +63,10 @@ function Screens({ route, openGame, navigate, back }) {
 
   return (
     <>
-      {route.page === "home" && <Home onOpenGame={openGame} onNavigate={navigate} />}
+      {route.page === "home" && <Home onOpenGame={openGame} onOpenChat={openChat} onNavigate={navigate} />}
       {route.page === "find" && <FindGames onOpenGame={openGame} onNavigate={navigate} />}
       {route.page === "detail" && (
-        <GameDetail gameId={route.gameId} onBack={back} onNavigate={navigate} />
+        <GameDetail gameId={route.gameId} section={route.section} onBack={back} onNavigate={navigate} />
       )}
       {route.page === "host" && <HostGame onOpenGame={openGame} onNavigate={navigate} />}
       {route.page === "mine" && <MyGames onOpenGame={openGame} onNavigate={navigate} />}

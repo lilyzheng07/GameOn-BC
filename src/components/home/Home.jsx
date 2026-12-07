@@ -2,14 +2,16 @@ import { useGames } from "../../store/GameContext";
 import {
   firstName, formatDay, formatTime, gameEnd, gameStatus, greeting, isCancelled, isToday, startsSoon,
 } from "../../store/gameUtils";
+import { lastSeen } from "../../store/chatSeen";
+import { habits, playedGames, recommend } from "../../store/insights";
 import { StatusBadge } from "../common/Badges";
 import Countdown from "../detail/Countdown";
 
 // Home: a summary of the week, laid out like the Rec Center's facility-hours
 // screen. Your next game is the big status card, the next few games are the
 // "Upcoming hours" list, and the dark panel on the right counts the week.
-export default function Home({ onOpenGame, onNavigate }) {
-  const { games, currentUser, sports, locations, now } = useGames();
+export default function Home({ onOpenGame, onOpenChat, onNavigate }) {
+  const { games, currentUser, users, sports, vibes, locations, now } = useGames();
   const me = currentUser.id;
 
   const upcoming = games
@@ -23,6 +25,17 @@ export default function Home({ onOpenGame, onNavigate }) {
   const needCount = upcoming.filter(g => gameStatus(g, now).key === "needs").length;
   const newcomerCount = upcoming.filter(g => g.newcomersWelcome).length;
   const soonCount = upcoming.filter(g => startsSoon(g, now)).length;
+
+  // Your next game's chat: the latest message, and how many arrived since you last looked
+  const chat = next?.messages ?? [];
+  const latest = chat[chat.length - 1];
+  const seen = next ? lastSeen(next.id) : 0;
+  const newCount = chat.filter(m => m.at > seen && m.userId !== me).length;
+  const author = m => (m.userId === me ? "You" : users[m.userId]?.name ?? "Player");
+  const when = ts => (isToday(ts, now) ? formatTime(ts) : `${formatDay(ts, now)} ${formatTime(ts)}`);
+
+  // No next game: suggest two, from how you play
+  const picks = next ? [] : recommend(games, me, now, habits(playedGames(games, me, now), me), { sports, vibes }, 2);
 
   let role = null;
   if (next) {
@@ -51,7 +64,28 @@ export default function Home({ onOpenGame, onNavigate }) {
               {next.title} · {sports[next.sportId].name} · {locations[next.locationId].name}, {locations[next.locationId].spot}
             </p>
             <Countdown game={next} />
-            <button className="btn btn-primary hero-action" onClick={() => onOpenGame(next.id)}>View game</button>
+            {/* The latest from the game's chat: "court changed", "running late", who dropped out */}
+            <div className="home-chat">
+              <p className="home-mini-title">
+                Game chat
+                {newCount > 0 && <span className="home-chat-new">{newCount} new</span>}
+              </p>
+              {latest ? (
+                latest.kind === "system" ? (
+                  <p className="home-chat-line is-system">{latest.body} <time>{when(latest.at)}</time></p>
+                ) : (
+                  <p className="home-chat-line">
+                    <strong>{author(latest)}:</strong> {latest.body} <time>{when(latest.at)}</time>
+                  </p>
+                )
+              ) : (
+                <p className="home-chat-line muted">No messages yet. Say hello to the other players.</p>
+              )}
+            </div>
+            <div className="hero-actions">
+              <button className="btn btn-primary" onClick={() => onOpenGame(next.id)}>View game</button>
+              <button className="btn btn-ghost" onClick={() => onOpenChat(next.id)}>Open chat</button>
+            </div>
           </section>
         ) : (
           <section className="hero stripes-sand">
@@ -60,6 +94,26 @@ export default function Home({ onOpenGame, onNavigate }) {
             <p className="hero-say">
               Join a game with a spot open, or host one at a time that suits you. Other students see it straight away.
             </p>
+            {picks.length > 0 && (
+              <div className="home-picks">
+                <p className="home-mini-title">Picked for you</p>
+                <ul>
+                  {picks.map(({ game, reasons }) => (
+                    <li key={game.id}>
+                      <button className="home-pick" onClick={() => onOpenGame(game.id)}>
+                        <span className="sched-day">{formatDay(game.startsAt, now)}</span>
+                        <span className="sched-time">{formatTime(game.startsAt)}</span>
+                        <span className="home-pick-name">
+                          {game.title}
+                          <small>{sports[game.sportId].name} · {reasons[0]}</small>
+                        </span>
+                        <svg className="sched-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="hero-actions">
               <button className="btn btn-primary" onClick={() => onNavigate("find")}>Find a game</button>
               <button className="btn btn-ghost" onClick={() => onNavigate("host")}>Host a game</button>

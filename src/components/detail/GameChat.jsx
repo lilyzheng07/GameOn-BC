@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useGames } from "../../store/GameContext";
+import { markSeen } from "../../store/chatSeen";
 import { chatOpen, formatDay, formatTime, isToday } from "../../store/gameUtils";
 
 /*
@@ -9,22 +10,29 @@ import { chatOpen, formatDay, formatTime, isToday } from "../../store/gameUtils"
   database enforces this), it closes 3 hours after the game ends, and two
   reports hide a message.
 */
-export default function GameChat({ game }) {
+export default function GameChat({ game, focus = false }) {
   const { currentUser, users, auth, postMessage, reportMessage, openPlayer, notify, now } = useGames();
   const [text, setText] = useState("");
   const [reporting, setReporting] = useState(null);
   const listRef = useRef(null);
+  const sectionRef = useRef(null);
   const me = currentUser.id;
   const messages = game.messages ?? [];
   const member = auth.signedIn &&
     (game.hostId === me || game.playerIds.includes(me) || game.waitlistIds.includes(me));
   const open = chatOpen(game, now);
 
-  // Keep the newest message in view
+  // Keep the newest message in view, and count what's here as read (for Home's "new")
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
-  }, [messages.length, member]);
+    if (member) markSeen(game.id);
+  }, [messages.length, member, game.id]);
+
+  // Opened from Home's "Open chat": bring the chat into view
+  useEffect(() => {
+    if (focus) sectionRef.current?.scrollIntoView({ block: "start" });
+  }, [focus]);
 
   const head = (
     <div className="sheet-head">
@@ -35,7 +43,7 @@ export default function GameChat({ game }) {
 
   if (!member) {
     return (
-      <section className="sheet chat">
+      <section className="sheet chat" ref={sectionRef} id="game-chat">
         {head}
         <p className="muted">
           {auth.signedIn
@@ -57,7 +65,7 @@ export default function GameChat({ game }) {
   const when = ts => (isToday(ts, now) ? formatTime(ts) : `${formatDay(ts, now)} ${formatTime(ts)}`);
 
   return (
-    <section className="sheet chat">
+    <section className="sheet chat" ref={sectionRef} id="game-chat">
       {head}
       <ul className="chat-list" ref={listRef} aria-live="polite">
         {messages.length === 0 && (

@@ -9,7 +9,8 @@ Team: Vansh and Lily.
 
 ## What it does
 
-- **Home**: your next game with a countdown, the week at a glance, and what's coming up.
+- **Home**: your next game with a countdown and the latest from its chat (with a new-message count),
+  the week at a glance, and what's coming up. With no next game, it suggests two picked for you.
 - **Find games**: filter by time (next 2 hours, today, this week), sport, vibe and "Newcomers welcome".
 - **Game details**: one status word (Game on, Needs 2 more, Full, Cancelled), the sign-up sheet,
   joining, leaving, the waitlist, add to calendar (with a 1-hour reminder) and copy link.

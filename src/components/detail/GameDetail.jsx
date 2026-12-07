@@ -7,7 +7,7 @@ import GameChat from "./GameChat";
 import JoinPanel from "./JoinPanel";
 import PlayerList from "./PlayerList";
 
-export default function GameDetail({ gameId, onBack, onNavigate }) {
+export default function GameDetail({ gameId, section, onBack, onNavigate }) {
   const { games, sports, vibes, locations, users, openPlayer } = useGames();
   const game = games.find(g => g.id === gameId);
 
@@ -100,7 +100,7 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
           </section>
 
           <PlayerList game={game} />
-          <GameChat game={game} />
+          <GameChat game={game} focus={section === "chat"} />
         </div>
 
         <JoinPanel game={game} onNavigate={onNavigate} />

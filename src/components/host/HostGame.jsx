@@ -2,10 +2,15 @@ import { useMemo, useState } from "react";
 import { useGames } from "../../store/GameContext";
 import GameCard from "../find/GameCard";
 
+// "YYYY-MM-DD" in the user's own time zone. (toISOString uses UTC, which in
+// Boston after 7 PM is already tomorrow, so tonight couldn't be picked.)
+const localDate = date =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
 const getTomorrow = () => {
   const date = new Date();
   date.setDate(date.getDate() + 1);
-  return date.toISOString().slice(0, 10);
+  return localDate(date);
 };
 
 const initialForm = sportList => ({
@@ -36,7 +41,7 @@ export default function HostGame({ onOpenGame }) {
   const [form, setForm] = useState(() => initialForm(sportList));
   const [errors, setErrors] = useState({});
   const [previewNow] = useState(() => Date.now());
-  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const [today] = useState(() => localDate(new Date()));
 
   const update = (field, value) => {
     setForm(current => ({ ...current, [field]: value }));

@@ -1,7 +1,7 @@
 import { useGames } from "../../store/GameContext";
 import { formatDay, formatTime, gameEnd, gameStatus } from "../../store/gameUtils";
 import Avatar from "../common/Avatar";
-import { NewcomerTag, StatusBadge, VibeTag } from "../common/Badges";
+import { NewcomerTag, VibeTag } from "../common/Badges";
 import Countdown from "./Countdown";
 import JoinPanel from "./JoinPanel";
 import PlayerList from "./PlayerList";
@@ -58,7 +58,8 @@ export default function GameDetail({ gameId, onBack, onNavigate }) {
         <div className="detail-main">
           {/* Like the Rec screen's OPEN NOW card, with CLOSES IN tucked inside it */}
           <section className="hero stripes-sand">
-            <StatusBadge game={game} />
+            {/* The big word is the status; a pill repeating it would say it twice */}
+            <p className="label">Game status</p>
             <p className="hero-word">{status.label}</p>
             <p className="hero-range">{formatTime(game.startsAt)} – {formatTime(gameEnd(game))}</p>
             <p className="hero-say">{sentence}</p>

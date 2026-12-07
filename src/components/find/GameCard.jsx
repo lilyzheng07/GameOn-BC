@@ -1,10 +1,11 @@
 import { useGames } from "../../store/GameContext";
-import { countdown, formatDay, formatTime, gameEnd, gameStatus, startsSoon } from "../../store/gameUtils";
+import { countdown, formatDay, formatTime, gameEnd, gameStatus, isFull, isOpen, startsSoon } from "../../store/gameUtils";
 import { NewcomerTag, SlotPips, StatusBadge, VibeTag } from "../common/Badges";
 
-// One line on the board. It lays itself out as a row when there's room and
-// stacks when it's narrow (CSS container query), so the same component works
-// in Find games, My games and the Host preview.
+// One game, as a ticket: a dark stub on the left with the start time, the
+// details on the right. Stacked in a narrow space (phones, the Host preview),
+// one row with the slot dots on a wide board (CSS container query), so the
+// same component works in Find games, My games and the Host preview.
 export default function GameCard({ game, onOpen, showDay = true }) {
   const { sports, vibes, locations, currentUser } = useGames();
   const sport = sports[game.sportId];
@@ -21,6 +22,9 @@ export default function GameCard({ game, onOpen, showDay = true }) {
   else if (going) mine = "You're going";
   else if (waiting) mine = `Waitlist #${game.waitlistIds.indexOf(currentUser.id) + 1}`;
 
+  // What tapping the card lets you do
+  const cta = mine || !isOpen(game) ? "View" : isFull(game) ? "Waitlist" : "Join";
+
   return (
     <article
       className={`game ${mine ? "is-mine" : ""} game-${status.key}`}
@@ -28,35 +32,32 @@ export default function GameCard({ game, onOpen, showDay = true }) {
       onKeyDown={e => e.key === "Enter" && onOpen(game.id)}
       tabIndex={0}
       role="button"
-      aria-label={`${sport.name}, ${game.title}, ${formatDay(game.startsAt)} at ${formatTime(game.startsAt)}`}
+      aria-label={`${sport.name}, ${game.title}, ${formatDay(game.startsAt)} at ${formatTime(game.startsAt)}. ${status.label}. ${cta}`}
     >
-      <div className="game-time">
-        {showDay && <span className="game-day">{formatDay(game.startsAt)}</span>}
-        <span className="game-clock">{clock}<small>{ampm}</small></span>
-        <span className="game-until">
-          {soon ? <strong>Starts {soon}</strong> : `until ${formatTime(gameEnd(game))}`}
-        </span>
+      {/* The ticket stub */}
+      <div className="game-stub">
+        {showDay && <span className="stub-day">{formatDay(game.startsAt)}</span>}
+        <span className="stub-time">{clock}</span>
+        <span className="stub-ampm">{ampm}</span>
+        {soon ? <span className="stub-soon">{soon}</span> : <span className="stub-until">to {formatTime(gameEnd(game))}</span>}
       </div>
 
-      <div className="game-main">
-        <p className="game-sport">
-          {sport.name}
-          <VibeTag vibe={vibes[game.vibeId]} />
-        </p>
+      <div className="game-body">
+        <p className="game-sport">{sport.name}</p>
+        <StatusBadge game={game} />
         <h3 className="game-title">{game.title}</h3>
         <p className="game-where">{place.name}, {place.spot}</p>
-      </div>
-
-      <div className="game-slots">
-        <SlotPips game={game} />
-        <p className="game-count">
-          <strong>{game.playerIds.length}</strong> of {game.maxPlayers}
-          <StatusBadge game={game} />
-        </p>
-        <p className="game-flags">
-          {mine && <span className="tag-mine">{mine}</span>}
-          {!mine && game.newcomersWelcome && <NewcomerTag />}
-        </p>
+        <div className="game-tags">
+          <VibeTag vibe={vibes[game.vibeId]} />
+          {game.newcomersWelcome && <NewcomerTag />}
+        </div>
+        <div className="game-pips"><SlotPips game={game} /></div>
+        <p className="game-count"><strong>{game.playerIds.length}</strong> of {game.maxPlayers}</p>
+        {mine && <p className="game-mine">{mine}</p>}
+        <span className="game-cta" aria-hidden="true">
+          {cta}
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+        </span>
       </div>
     </article>
   );

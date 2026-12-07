@@ -17,7 +17,7 @@ function loadFilters() {
 }
 
 export default function FindGames({ onOpenGame, onNavigate }) {
-  const { games } = useGames();
+  const { games, now } = useGames();
   const [filters, setFilters] = useState(loadFilters);
   useEffect(() => {
     try {
@@ -29,13 +29,13 @@ export default function FindGames({ onOpenGame, onNavigate }) {
 
   // Only games you can still join: not started, not auto-cancelled
   const upcoming = games
-    .filter(g => g.startsAt > Date.now() && !isCancelled(g))
+    .filter(g => g.startsAt > now && !isCancelled(g, now))
     .sort((a, b) => a.startsAt - b.startsAt);
 
   const matches = (g, f) =>
     (f.when === "week" ||
-      (f.when === "today" && isToday(g.startsAt)) ||
-      (f.when === "soon" && startsSoon(g))) &&
+      (f.when === "today" && isToday(g.startsAt, now)) ||
+      (f.when === "soon" && startsSoon(g, now))) &&
     (f.sport === "all" || g.sportId === f.sport) &&
     (f.vibe === "any" || g.vibeId === f.vibe) &&
     (!f.newcomers || g.newcomersWelcome);
@@ -44,7 +44,7 @@ export default function FindGames({ onOpenGame, onNavigate }) {
   // Lets the filter panel say "Show 3 games" before you apply it
   const countFor = f => upcoming.filter(g => matches(g, f)).length;
 
-  const soonCount = upcoming.filter(g => startsSoon(g)).length;
+  const soonCount = upcoming.filter(g => startsSoon(g, now)).length;
   const isFiltered = JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS);
 
   // Group the board by day, like a weekly schedule on the gym door

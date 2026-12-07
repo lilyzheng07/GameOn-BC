@@ -68,6 +68,9 @@ export default function JoinPanel({ game, onNavigate }) {
         <span>of {game.maxPlayers} taken</span>
       </div>
       <SlotPips game={game} size="large" />
+      {game.minPlayers < game.maxPlayers && (
+        <p className="pips-caption">Goes ahead with {game.minPlayers} players (the gold line)</p>
+      )}
 
       <p className="join-explain">{explanation}</p>
 

@@ -4,21 +4,25 @@ import lockup from "../../assets/gameon-bc-lockup.png";
 
 // Simple line icons (inline SVG, so they look the same on every device, unlike emoji)
 const icons = {
+  home: <path d="M4 11l8-7 8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" />,
   find: <path d="M10.5 18a7.5 7.5 0 1 1 5.3-2.2L21 21" />,
   host: <path d="M12 5v14M5 12h14" />,
   mine: <path d="M4 7h16v13H4zM4 11h16M9 4v5M15 4v5" />,
 };
 
 const TABS = [
+  { page: "home", label: "Home" },
   { page: "find", label: "Find games" },
   { page: "host", label: "Host a game" },
   { page: "mine", label: "My games" },
 ];
 
 export default function Header({ page, onNavigate }) {
-  const { currentUser, games } = useGames();
+  // `now` is the store's clock, which ticks every 30 seconds
+  const { currentUser, games, now } = useGames();
+  const me = currentUser.id;
   const myCount = games.filter(
-    g => g.startsAt > Date.now() && (g.playerIds.includes(currentUser.id) || g.waitlistIds.includes(currentUser.id))
+    g => g.startsAt > now && (g.hostId === me || g.playerIds.includes(me) || g.waitlistIds.includes(me))
   ).length;
 
   // Details belongs to the Find tab

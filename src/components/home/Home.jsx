@@ -38,68 +38,34 @@ export default function Home({ onOpenGame, onNavigate }) {
         <h1>This week at the Rec</h1>
       </section>
 
-      <div className="home-layout">
-        <div className="home-main">
-          {next ? (
-            <section className="hero stripes-sand">
-              <p className="label">Your next game · {role}</p>
-              <StatusBadge game={next} />
-              <p className="hero-word">{gameStatus(next, now).label}</p>
-              <p className="hero-range">
-                {formatDay(next.startsAt, now)} · {formatTime(next.startsAt)} – {formatTime(gameEnd(next))}
-              </p>
-              <p className="hero-say">
-                {next.title} · {sports[next.sportId].name} · {locations[next.locationId].name}, {locations[next.locationId].spot}
-              </p>
-              <Countdown game={next} />
-              <button className="btn btn-primary hero-action" onClick={() => onOpenGame(next.id)}>View game</button>
-            </section>
-          ) : (
-            <section className="hero stripes-sand">
-              <p className="label">Your next game</p>
-              <p className="hero-word">None yet</p>
-              <p className="hero-say">
-                Join a game with a spot open, or host one at a time that suits you. Other students see it straight away.
-              </p>
-              <div className="hero-actions">
-                <button className="btn btn-primary" onClick={() => onNavigate("find")}>Find a game</button>
-                <button className="btn btn-ghost" onClick={() => onNavigate("host")}>Host a game</button>
-              </div>
-            </section>
-          )}
-
-          <p className="heads-up">
-            <strong>Heads up</strong>
-            <span>A game that hasn't reached its minimum 30 minutes before the start is cancelled automatically, and everyone who joined is told.</span>
-          </p>
-
-          {/* Like the Rec screen's "Upcoming hours" list */}
-          <section className="sheet coming">
-            <div className="sheet-head">
-              <h2>Coming up</h2>
-              <button className="link-button" onClick={() => onNavigate("find")}>See all games</button>
-            </div>
-            {coming.length > 0 ? (
-              <ul className="sched">
-                {coming.map(g => (
-                  <li key={g.id} className={isToday(g.startsAt, now) ? "is-today" : ""}>
-                    <button className="sched-row" onClick={() => onOpenGame(g.id)}>
-                      <span className="sched-day">{formatDay(g.startsAt, now)}</span>
-                      <span className="sched-time">{formatTime(g.startsAt)}</span>
-                      <span className="sched-name">
-                        {g.title}
-                        <small>{sports[g.sportId].name}</small>
-                      </span>
-                      <StatusBadge game={g} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">No games are coming up. Be the first to host one this week.</p>
-            )}
+      {/* Top row: your next game and the week panel, the same height, like the Rec screen */}
+      <div className="home-top">
+        {next ? (
+          <section className="hero stripes-sand">
+            <p className="label">Your next game · {role}</p>
+            <p className="hero-word">{gameStatus(next, now).label}</p>
+            <p className="hero-range">
+              {formatDay(next.startsAt, now)} · {formatTime(next.startsAt)} – {formatTime(gameEnd(next))}
+            </p>
+            <p className="hero-say">
+              {next.title} · {sports[next.sportId].name} · {locations[next.locationId].name}, {locations[next.locationId].spot}
+            </p>
+            <Countdown game={next} />
+            <button className="btn btn-primary hero-action" onClick={() => onOpenGame(next.id)}>View game</button>
           </section>
-        </div>
+        ) : (
+          <section className="hero stripes-sand">
+            <p className="label">Your next game</p>
+            <p className="hero-word">None yet</p>
+            <p className="hero-say">
+              Join a game with a spot open, or host one at a time that suits you. Other students see it straight away.
+            </p>
+            <div className="hero-actions">
+              <button className="btn btn-primary" onClick={() => onNavigate("find")}>Find a game</button>
+              <button className="btn btn-ghost" onClick={() => onNavigate("host")}>Host a game</button>
+            </div>
+          </section>
+        )}
 
         {/* The Rec screen's dark right-hand column, counting the week */}
         <aside className="week-panel stripes-deep">
@@ -117,6 +83,39 @@ export default function Home({ onOpenGame, onNavigate }) {
           <button className="btn btn-block btn-ghost" onClick={() => onNavigate("host")}>Host a game</button>
         </aside>
       </div>
+
+      <p className="heads-up">
+        <strong>Heads up</strong>
+        <span>A game that hasn't reached its minimum 30 minutes before the start is cancelled automatically, and everyone who joined is told.</span>
+      </p>
+
+      {/* Like the Rec screen's "Upcoming hours" list */}
+      <section className="sheet coming">
+        <div className="sheet-head">
+          <h2>Coming up</h2>
+          <button className="link-button" onClick={() => onNavigate("find")}>See all games</button>
+        </div>
+        {coming.length > 0 ? (
+          <ul className="sched">
+            {coming.map(g => (
+              <li key={g.id} className={isToday(g.startsAt, now) ? "is-today" : ""}>
+                <button className="sched-row" onClick={() => onOpenGame(g.id)}>
+                  <span className="sched-day">{formatDay(g.startsAt, now)}</span>
+                  <span className="sched-time">{formatTime(g.startsAt)}</span>
+                  <span className="sched-name">
+                    {g.title}
+                    <small>{sports[g.sportId].name}</small>
+                  </span>
+                  <StatusBadge game={g} />
+                  <svg className="sched-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">No games are coming up. Be the first to host one this week.</p>
+        )}
+      </section>
     </main>
   );
 }

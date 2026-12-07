@@ -5,7 +5,7 @@
 -- everything: it ends with an error on purpose, because an error rolls back
 -- every change. So the result shows as an error that reads, for example:
 --
---   ERROR: GameOn tests: 52 passed, 0 failed.
+--   ERROR: GameOn tests: 54 passed, 0 failed.
 --
 -- Any failures are listed after that line. Nothing is ever saved.
 
@@ -186,6 +186,10 @@ begin
      and not exists (select 1 from signups where game_id = h1 and profile_id = pb) then passed := passed + 1;
   else failures := failures || E'\n- Leaving gives the spot to the first person on the waitlist'; end if;
 
+  if exists (select 1 from messages where game_id = h1 and profile_id = pc and kind = 'system'
+             and body = 'Test got a spot from the waitlist.') then passed := passed + 1;
+  else failures := failures || E'\n- Getting a spot from the waitlist is announced in the game chat'; end if;
+
   perform pg_temp.be(b, 'b@bc.edu');
   r := pg_temp.try(format('select public.join_waitlist(%L)', h1));
   if r = 'ok' then r := pg_temp.try(format('select public.leave_waitlist(%L)', h1)); end if;
@@ -246,8 +250,8 @@ begin
   perform public.host_game(h3, 'volleyball', 'E2E kept', 'l02', now() + interval '3 days', 60, 'chill', 'Test', 2, 12, true);
   perform public.reset_demo();
   perform pg_temp.admin();
-  if exists (select 1 from games where id = h3) and (select count(*) from games where is_sample) = 16 then passed := passed + 1;
-  else failures := failures || E'\n- Reset puts the 16 sample games back and keeps students'' games'; end if;
+  if exists (select 1 from games where id = h3) and (select count(*) from games where is_sample) = 17 then passed := passed + 1;
+  else failures := failures || E'\n- Reset puts the 17 sample games back and keeps students'' games'; end if;
 
   perform pg_temp.be(null, null);
   r := pg_temp.try('select public.reset_demo()');
@@ -375,6 +379,12 @@ begin
   perform pg_temp.admin();
   if r = 'ok' and not exists (select 1 from late_drops where game_id = h3 and profile_id = pc) then passed := passed + 1;
   else failures := failures || E'\n- Leaving early is free: ' || r; end if;
+
+  select count(*) into n from games
+  where is_sample and title = 'Quick pickup run'
+    and starts_at between now() + interval '9 minutes' and now() + interval '11 minutes';
+  if n = 1 then passed := passed + 1;
+  else failures := failures || E'\n- The demo game starts about 10 minutes after a reset, ready for check-in'; end if;
 
   -- 10. Set-up checks
   select count(*) into n from pg_class

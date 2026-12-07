@@ -23,7 +23,7 @@ function daysUntil(weekday, now) {
 }
 
 export function hydrateGames(rawGames, now = Date.now()) {
-  return rawGames.map(({ dayOffset, daysAgo, weekday, time, startsInMinutes, ...raw }) => {
+  return rawGames.map(({ dayOffset, daysAgo, weekday, time, startsInMinutes, demoStartsInMinutes, ...raw }) => {
     let startsAt;
     // Chat messages are stored as "minutes ago", so they stay recent too
     const game = {
@@ -32,6 +32,10 @@ export function hydrateGames(rawGames, now = Date.now()) {
     };
     // Past games (for the history page) stay in the past
     if (daysAgo !== undefined) return { ...game, startsAt: atLocalTime(-daysAgo, time, now) };
+    // The demo game starts a set number of minutes after the data loads, at any
+    // hour, so check-in and leaving late can always be shown. Reset demo data
+    // before presenting to bring it back to "10 minutes from now".
+    if (demoStartsInMinutes !== undefined) return { ...game, startsAt: now + demoStartsInMinutes * 60000 };
     // Weekly games named after their day ("Sunday volleyball") land on that weekday
     if (weekday !== undefined) dayOffset = daysUntil(weekday, now);
     // "Starting soon" demo games: relative to now, rounded to the half hour,

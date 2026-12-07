@@ -588,6 +588,44 @@
       ]
     },
     {
+      "id": "g09",
+      "sportId": "basketball",
+      "title": "Quick pickup run",
+      "locationId": "l03",
+      "demoStartsInMinutes": 10,
+      "time": "12:00",
+      "hostId": "u18",
+      "durationMins": 45,
+      "vibeId": "chill",
+      "vibeNote": "Courts are open, come straight in. Any level, we'll mix the teams.",
+      "minPlayers": 4,
+      "maxPlayers": 10,
+      "playerIds": [
+        "u18",
+        "u25",
+        "u21",
+        "u26",
+        "u30",
+        "u28"
+      ],
+      "waitlistIds": [],
+      "newcomersWelcome": true,
+      "checkedInIds": [
+        "u18",
+        "u25"
+      ],
+      "lateDropIds": [],
+      "messages": [
+        {
+          "id": "g09-m1",
+          "userId": "u18",
+          "kind": "chat",
+          "body": "Courts open early, come straight in.",
+          "minutesAgo": 12
+        }
+      ]
+    },
+    {
       "id": "p01",
       "sportId": "basketball",
       "title": "Evening run",

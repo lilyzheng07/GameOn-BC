@@ -3,8 +3,10 @@
 -- Run after schema.sql. Running it again puts the sample games back to how they started.
 
 -- When a sample game happens, worked out from today in Boston, the same way the app does it
+drop function if exists public.sample_start(integer, time, integer, integer, integer);
 create or replace function public.sample_start(
-  p_day_offset integer, p_time time, p_weekday integer, p_soon_mins integer, p_days_ago integer
+  p_day_offset integer, p_time time, p_weekday integer, p_soon_mins integer, p_days_ago integer,
+  p_exact_mins integer default null
 )
 returns timestamptz
 language plpgsql stable
@@ -16,6 +18,11 @@ declare
   v_start timestamptz;
   v_days  integer;
 begin
+  -- The demo game: always this many minutes after the data is (re)loaded, so
+  -- check-in can be shown. Press Reset demo data before presenting.
+  if p_exact_mins is not null then
+    return now() + make_interval(mins => p_exact_mins);
+  end if;
   -- Past games, for the history page
   if p_days_ago is not null then
     return (v_today - p_days_ago + p_time) at time zone tz_name;
@@ -86,22 +93,23 @@ begin
 
   insert into games (id, sport_id, title, location_id, starts_at, duration_mins, vibe_id,
                      vibe_note, min_players, max_players, newcomers_welcome, host_id, is_sample) values
-    ('c2918bae-7637-57ea-92b7-63da74fae7bf', 'tennis', 'After-class doubles', 'l05', public.sample_start(1, '17:30', null, 75, null), 60, 'chill', 'Slow rallies, swap partners after each set. I just want a fun hour after a long day of classes.', 4, 4, true, 'f1960fd7-4537-5f86-b801-2ff651717de2', true),
-    ('6a7c2db5-ba2a-57be-a5d6-ee6c9b7c7ac5', 'badminton', 'Casual doubles night', 'l03', public.sample_start(1, '19:30', null, 105, null), 60, 'chill', 'Casual doubles, happy to explain the rules if you are new. Rackets and shuttles provided.', 4, 8, true, 'd7ceb341-25d7-5fa4-84f1-82f3e1998ab3', true),
-    ('c4c2e49a-4236-5268-8337-95f078fbe0b2', 'basketball', '3v3 run', 'l01', public.sample_start(0, '21:00', null, null, null), 60, 'balanced', 'Play hard but keep it friendly. Teams picked fairly when we arrive, winners stay on.', 6, 6, true, 'ef21c4a9-e272-5245-952b-842270da5743', true),
-    ('32e19615-5ab0-562e-bc64-1eacbc09be65', 'table-tennis', 'Winner stays on', 'l04', public.sample_start(1, '20:00', null, null, null), 90, 'competitive', 'Most of us played for a club back home. Best of five, winner stays on the table.', 2, 6, false, '7f29f3f9-ddad-5cb7-8666-855de6c6d70b', true),
-    ('85ebee31-2919-5113-962f-289064ca60a4', 'soccer', 'Saturday 7-a-side', 'l06', public.sample_start(0, '10:00', 6, null, null), 120, 'balanced', 'Mixed levels. We balance teams at the start and sub everyone in evenly. Bring a dark and a light shirt.', 10, 14, true, 'e335e163-9a98-5d9f-b961-912ed3c87586', true),
-    ('d5f04c4a-264e-532b-8e7f-8a8c4336e6e8', 'volleyball', 'Sunday volleyball', 'l02', public.sample_start(0, '14:00', 0, null, null), 120, 'chill', 'We rotate teams every set. Mistakes welcome, nobody keeps score seriously. A regular group, but new faces always join.', 8, 12, true, 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85', true),
-    ('0f91aa81-0583-5a20-bda4-6ffd089d6958', 'basketball', 'Morning shootaround', 'l01', public.sample_start(1, '08:00', null, null, null), 60, 'chill', 'Easy half-court before class. Shooting games if we are short, 2v2 if not.', 4, 8, true, '7f9e1774-0dc8-5c7d-87c0-9498fc96863e', true),
-    ('56d4040f-6a1a-5f4e-b9b8-68e641d4ffe1', 'volleyball', 'Competitive 6s', 'l02', public.sample_start(2, '18:30', null, null, null), 90, 'competitive', 'Full 6v6 with proper rotations. Looking for people who have played on a team before.', 12, 14, false, '6b03cb14-9183-5c28-9108-e6c078f60cf1', true),
-    ('5130aefb-e37a-5472-a88d-5f4383052d33', 'basketball', 'Evening run', 'l01', public.sample_start(0, '19:00', null, null, 3), 60, 'balanced', 'Full-court games to 21, teams picked fresh each game.', 4, 8, true, 'ef21c4a9-e272-5245-952b-842270da5743', true),
-    ('7d2d3979-80ec-502b-abf3-e5d2fbd523f8', 'volleyball', 'Evening volleyball', 'l02', public.sample_start(0, '18:30', null, null, 5), 90, 'chill', 'Rotate every set, beginners welcome.', 6, 12, true, 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85', true),
-    ('c8edd74d-33d1-5735-a401-c7c1eb291c70', 'basketball', 'Late shootaround', 'l01', public.sample_start(0, '20:00', null, null, 7), 60, 'chill', 'Half court, no score kept, just shooting around.', 4, 8, true, '7f9e1774-0dc8-5c7d-87c0-9498fc96863e', true),
-    ('50c22070-1d76-5255-8df1-d751961a7135', 'badminton', 'Doubles after class', 'l03', public.sample_start(0, '17:30', null, null, 9), 60, 'chill', 'Casual doubles, swap partners every game.', 4, 6, true, 'd7ceb341-25d7-5fa4-84f1-82f3e1998ab3', true),
-    ('ddad11d3-710b-585a-8ab6-6e66727811c7', 'basketball', 'Weeknight 5s', 'l01', public.sample_start(0, '19:30', null, null, 10), 90, 'balanced', 'Five on five, winners stay on.', 6, 10, true, 'ef21c4a9-e272-5245-952b-842270da5743', true),
-    ('4fe48467-77e6-503c-a9d1-9ec743101a05', 'volleyball', 'Volleyball sixes', 'l02', public.sample_start(0, '18:00', null, null, 12), 90, 'balanced', 'Six a side, friendly but we keep score.', 8, 12, true, '6b03cb14-9183-5c28-9108-e6c078f60cf1', true),
-    ('843c13bc-56b4-5e6a-b4c3-f3eff792ff52', 'tennis', 'Easy doubles', 'l05', public.sample_start(0, '16:30', null, null, 14), 60, 'chill', 'Relaxed doubles, all levels.', 4, 4, true, 'f1960fd7-4537-5f86-b801-2ff651717de2', true),
-    ('376c555a-2029-5d02-843c-133e7b18f771', 'soccer', 'Morning 7s', 'l06', public.sample_start(0, '10:00', null, null, 6), 90, 'competitive', 'Fast seven-a-side for regular players.', 10, 14, true, 'e335e163-9a98-5d9f-b961-912ed3c87586', true);
+    ('c2918bae-7637-57ea-92b7-63da74fae7bf', 'tennis', 'After-class doubles', 'l05', public.sample_start(1, '17:30', null, 75, null, null), 60, 'chill', 'Slow rallies, swap partners after each set. I just want a fun hour after a long day of classes.', 4, 4, true, 'f1960fd7-4537-5f86-b801-2ff651717de2', true),
+    ('6a7c2db5-ba2a-57be-a5d6-ee6c9b7c7ac5', 'badminton', 'Casual doubles night', 'l03', public.sample_start(1, '19:30', null, 105, null, null), 60, 'chill', 'Casual doubles, happy to explain the rules if you are new. Rackets and shuttles provided.', 4, 8, true, 'd7ceb341-25d7-5fa4-84f1-82f3e1998ab3', true),
+    ('c4c2e49a-4236-5268-8337-95f078fbe0b2', 'basketball', '3v3 run', 'l01', public.sample_start(0, '21:00', null, null, null, null), 60, 'balanced', 'Play hard but keep it friendly. Teams picked fairly when we arrive, winners stay on.', 6, 6, true, 'ef21c4a9-e272-5245-952b-842270da5743', true),
+    ('32e19615-5ab0-562e-bc64-1eacbc09be65', 'table-tennis', 'Winner stays on', 'l04', public.sample_start(1, '20:00', null, null, null, null), 90, 'competitive', 'Most of us played for a club back home. Best of five, winner stays on the table.', 2, 6, false, '7f29f3f9-ddad-5cb7-8666-855de6c6d70b', true),
+    ('85ebee31-2919-5113-962f-289064ca60a4', 'soccer', 'Saturday 7-a-side', 'l06', public.sample_start(0, '10:00', 6, null, null, null), 120, 'balanced', 'Mixed levels. We balance teams at the start and sub everyone in evenly. Bring a dark and a light shirt.', 10, 14, true, 'e335e163-9a98-5d9f-b961-912ed3c87586', true),
+    ('d5f04c4a-264e-532b-8e7f-8a8c4336e6e8', 'volleyball', 'Sunday volleyball', 'l02', public.sample_start(0, '14:00', 0, null, null, null), 120, 'chill', 'We rotate teams every set. Mistakes welcome, nobody keeps score seriously. A regular group, but new faces always join.', 8, 12, true, 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85', true),
+    ('0f91aa81-0583-5a20-bda4-6ffd089d6958', 'basketball', 'Morning shootaround', 'l01', public.sample_start(1, '08:00', null, null, null, null), 60, 'chill', 'Easy half-court before class. Shooting games if we are short, 2v2 if not.', 4, 8, true, '7f9e1774-0dc8-5c7d-87c0-9498fc96863e', true),
+    ('56d4040f-6a1a-5f4e-b9b8-68e641d4ffe1', 'volleyball', 'Competitive 6s', 'l02', public.sample_start(2, '18:30', null, null, null, null), 90, 'competitive', 'Full 6v6 with proper rotations. Looking for people who have played on a team before.', 12, 14, false, '6b03cb14-9183-5c28-9108-e6c078f60cf1', true),
+    ('3056f68a-356c-5b8e-8d4c-a870dca28be7', 'basketball', 'Quick pickup run', 'l03', public.sample_start(0, '12:00', null, null, null, 10), 45, 'chill', 'Courts are open, come straight in. Any level, we''ll mix the teams.', 4, 10, true, '18f86669-aef6-564a-bd81-1307db4f355e', true),
+    ('5130aefb-e37a-5472-a88d-5f4383052d33', 'basketball', 'Evening run', 'l01', public.sample_start(0, '19:00', null, null, 3, null), 60, 'balanced', 'Full-court games to 21, teams picked fresh each game.', 4, 8, true, 'ef21c4a9-e272-5245-952b-842270da5743', true),
+    ('7d2d3979-80ec-502b-abf3-e5d2fbd523f8', 'volleyball', 'Evening volleyball', 'l02', public.sample_start(0, '18:30', null, null, 5, null), 90, 'chill', 'Rotate every set, beginners welcome.', 6, 12, true, 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85', true),
+    ('c8edd74d-33d1-5735-a401-c7c1eb291c70', 'basketball', 'Late shootaround', 'l01', public.sample_start(0, '20:00', null, null, 7, null), 60, 'chill', 'Half court, no score kept, just shooting around.', 4, 8, true, '7f9e1774-0dc8-5c7d-87c0-9498fc96863e', true),
+    ('50c22070-1d76-5255-8df1-d751961a7135', 'badminton', 'Doubles after class', 'l03', public.sample_start(0, '17:30', null, null, 9, null), 60, 'chill', 'Casual doubles, swap partners every game.', 4, 6, true, 'd7ceb341-25d7-5fa4-84f1-82f3e1998ab3', true),
+    ('ddad11d3-710b-585a-8ab6-6e66727811c7', 'basketball', 'Weeknight 5s', 'l01', public.sample_start(0, '19:30', null, null, 10, null), 90, 'balanced', 'Five on five, winners stay on.', 6, 10, true, 'ef21c4a9-e272-5245-952b-842270da5743', true),
+    ('4fe48467-77e6-503c-a9d1-9ec743101a05', 'volleyball', 'Volleyball sixes', 'l02', public.sample_start(0, '18:00', null, null, 12, null), 90, 'balanced', 'Six a side, friendly but we keep score.', 8, 12, true, '6b03cb14-9183-5c28-9108-e6c078f60cf1', true),
+    ('843c13bc-56b4-5e6a-b4c3-f3eff792ff52', 'tennis', 'Easy doubles', 'l05', public.sample_start(0, '16:30', null, null, 14, null), 60, 'chill', 'Relaxed doubles, all levels.', 4, 4, true, 'f1960fd7-4537-5f86-b801-2ff651717de2', true),
+    ('376c555a-2029-5d02-843c-133e7b18f771', 'soccer', 'Morning 7s', 'l06', public.sample_start(0, '10:00', null, null, 6, null), 90, 'competitive', 'Fast seven-a-side for regular players.', 10, 14, true, 'e335e163-9a98-5d9f-b961-912ed3c87586', true);
 
   insert into signups (game_id, profile_id, status, created_at) values
     ('c2918bae-7637-57ea-92b7-63da74fae7bf', 'f1960fd7-4537-5f86-b801-2ff651717de2', 'going', now() - interval '3 hours'),
@@ -145,6 +153,12 @@ begin
     ('56d4040f-6a1a-5f4e-b9b8-68e641d4ffe1', '614ce83e-1e09-5d1f-b1d5-85c21ab7a962', 'going', now() - interval '3 hours'),
     ('56d4040f-6a1a-5f4e-b9b8-68e641d4ffe1', '7f29f3f9-ddad-5cb7-8666-855de6c6d70b', 'going', now() - interval '2 hours'),
     ('56d4040f-6a1a-5f4e-b9b8-68e641d4ffe1', 'd9f66a05-edb0-5baf-abe1-ea661f6e7d8f', 'going', now() - interval '1 hours'),
+    ('3056f68a-356c-5b8e-8d4c-a870dca28be7', '18f86669-aef6-564a-bd81-1307db4f355e', 'going', now() - interval '6 hours'),
+    ('3056f68a-356c-5b8e-8d4c-a870dca28be7', 'e65d4106-1fc7-58be-84eb-f571f2dbd53d', 'going', now() - interval '5 hours'),
+    ('3056f68a-356c-5b8e-8d4c-a870dca28be7', '3d59997a-d31b-5435-a1aa-7f7d8fb872f9', 'going', now() - interval '4 hours'),
+    ('3056f68a-356c-5b8e-8d4c-a870dca28be7', 'e58677ee-f45e-56bf-ace5-763ac73058ee', 'going', now() - interval '3 hours'),
+    ('3056f68a-356c-5b8e-8d4c-a870dca28be7', '10c72bf7-5fc8-558a-b25e-52a83b4a1747', 'going', now() - interval '2 hours'),
+    ('3056f68a-356c-5b8e-8d4c-a870dca28be7', '3fd38ad7-d119-56fa-a511-75c8bca87f91', 'going', now() - interval '1 hours'),
     ('5130aefb-e37a-5472-a88d-5f4383052d33', 'ef21c4a9-e272-5245-952b-842270da5743', 'going', now() - interval '6 hours'),
     ('5130aefb-e37a-5472-a88d-5f4383052d33', '3d35b883-7964-529f-9460-61bfb7706b3f', 'going', now() - interval '5 hours'),
     ('5130aefb-e37a-5472-a88d-5f4383052d33', '18f86669-aef6-564a-bd81-1307db4f355e', 'going', now() - interval '4 hours'),
@@ -202,9 +216,12 @@ begin
     ('fe092754-123b-509f-93f6-0272e97c2072', 'd5f04c4a-264e-532b-8e7f-8a8c4336e6e8', 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85', 'chat', 'Court 3 is booked from 2. I''ll bring two balls.', now() - interval '300 minutes'),
     ('7139ddc4-6759-5e63-901a-ce0abb059e3c', 'd5f04c4a-264e-532b-8e7f-8a8c4336e6e8', 'f3716249-6d4d-5d7a-8086-ab9f9b2de752', 'chat', 'First time playing here, see you all Sunday!', now() - interval '240 minutes'),
     ('3cfa860d-8e16-5790-b755-c39e6b1890a2', 'd5f04c4a-264e-532b-8e7f-8a8c4336e6e8', 'b8a03edf-f9b0-5a48-ace7-930ae45e2b85', 'chat', 'Welcome! We rotate every set, so no pressure.', now() - interval '230 minutes'),
-    ('45c740a9-c48d-5f13-89a0-83acaf0a26f2', '56d4040f-6a1a-5f4e-b9b8-68e641d4ffe1', '6b03cb14-9183-5c28-9108-e6c078f60cf1', 'chat', 'Warm-up at 6:15, first serve 6:30 sharp.', now() - interval '600 minutes');
+    ('45c740a9-c48d-5f13-89a0-83acaf0a26f2', '56d4040f-6a1a-5f4e-b9b8-68e641d4ffe1', '6b03cb14-9183-5c28-9108-e6c078f60cf1', 'chat', 'Warm-up at 6:15, first serve 6:30 sharp.', now() - interval '600 minutes'),
+    ('4e459797-3ccb-5b74-99b0-1329dc8cdd20', '3056f68a-356c-5b8e-8d4c-a870dca28be7', '18f86669-aef6-564a-bd81-1307db4f355e', 'chat', 'Courts open early, come straight in.', now() - interval '12 minutes');
 
   insert into checkins (game_id, profile_id) values
+    ('3056f68a-356c-5b8e-8d4c-a870dca28be7', '18f86669-aef6-564a-bd81-1307db4f355e'),
+    ('3056f68a-356c-5b8e-8d4c-a870dca28be7', 'e65d4106-1fc7-58be-84eb-f571f2dbd53d'),
     ('5130aefb-e37a-5472-a88d-5f4383052d33', 'ef21c4a9-e272-5245-952b-842270da5743'),
     ('5130aefb-e37a-5472-a88d-5f4383052d33', '3d35b883-7964-529f-9460-61bfb7706b3f'),
     ('5130aefb-e37a-5472-a88d-5f4383052d33', '18f86669-aef6-564a-bd81-1307db4f355e'),

@@ -54,7 +54,14 @@ function reducer(state, action) {
         const playerIds = g.playerIds.filter(id => id !== userId);
         const [next, ...rest] = g.waitlistIds;
         const left = next
-          ? { ...g, playerIds: [...playerIds, next], waitlistIds: rest }
+          ? {
+            ...g, playerIds: [...playerIds, next], waitlistIds: rest,
+            // The chat (and their My games) tells them they got the spot
+            messages: [...(g.messages ?? []), {
+              id: `local-${action.at}-spot`, userId: next, kind: "system", at: action.at,
+              body: `${action.firstNameOf(next)} got a spot from the waitlist.`,
+            }],
+          }
           : { ...g, playerIds };
         if (!isLateDrop(g, action.at)) return left;
         const reason = action.reason?.trim();
@@ -205,7 +212,8 @@ export function GameProvider({ children }) {
     joinGame: gameId => act({ type: "JOIN", gameId, userId: me }, "join_game", { p_game: gameId }),
     // reason: optional, only asked for when leaving less than 2 hours before the start
     leaveGame: (gameId, reason = null) => act(
-      { type: "LEAVE", gameId, userId: me, reason, name: firstName(currentUser.name), at: Date.now() },
+      { type: "LEAVE", gameId, userId: me, reason, name: firstName(currentUser.name), at: Date.now(),
+        firstNameOf: id => firstName(users[id]?.name ?? "A player") },
       "leave_game", { p_game: gameId, p_reason: reason }),
     postMessage: (gameId, body) => act(
       { type: "POST_MESSAGE", gameId, message: { id: `local-${Date.now()}`, userId: me, kind: "chat", body: body.trim(), at: Date.now() } },
@@ -233,7 +241,7 @@ export function GameProvider({ children }) {
         .catch(error => notify(error.message))
         .finally(load);
     },
-  }), [act, me, currentUser.name, signedIn, notify, load]);
+  }), [act, me, currentUser.name, users, signedIn, notify, load]);
 
   const auth = useMemo(() => ({
     online: ONLINE,

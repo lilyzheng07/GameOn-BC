@@ -140,7 +140,7 @@ export default function Home({ onOpenGame, onOpenChat, onNavigate }) {
 
       <p className="heads-up">
         <strong>Heads up</strong>
-        <span>A game that hasn't reached its minimum 30 minutes before the start is cancelled automatically, and everyone who joined is told.</span>
+        <span>A game that hasn't reached its minimum 30 minutes before the start is cancelled automatically, and shows as Cancelled for everyone who joined.</span>
       </p>
 
       {/* Like the Rec screen's "Upcoming hours" list */}

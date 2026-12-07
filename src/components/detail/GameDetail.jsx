@@ -34,7 +34,7 @@ export default function GameDetail({ gameId, section, onBack, onNavigate }) {
   // "The Margot Connell Recreation Center is currently open."
   const taken = `${game.playerIds.length} of ${game.maxPlayers} spots taken`;
   const sentence = {
-    cancelled: `It didn't reach ${game.minPlayers} players in time, so everyone who joined was told.`,
+    cancelled: `It didn't reach ${game.minPlayers} players in time, so it was cancelled automatically.`,
     ended: `This game has finished.`,
     started: `Happening now at ${place.name}.`,
     full: `${taken}. Join the waitlist for the next free spot.`,

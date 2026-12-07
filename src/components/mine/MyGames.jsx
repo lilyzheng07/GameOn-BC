@@ -8,6 +8,10 @@ function updateFor(game, currentUser) {
   const hosting = game.hostId === currentUser.id;
   if (status.key === "cancelled") return `${game.title} was cancelled: it didn't reach ${game.minPlayers} players.`;
   const waitPosition = game.waitlistIds.indexOf(currentUser.id) + 1;
+  const promoted = (game.messages ?? []).some(m => m.kind === "system" && m.userId === currentUser.id && m.body.includes("got a spot"));
+  if (promoted && game.playerIds.includes(currentUser.id) && !hosting) {
+    return `You got a spot in ${game.title} from the waitlist.`;
+  }
 
   if (hosting) {
     return status.key === "on"

@@ -131,7 +131,7 @@ supabase/
 ## Testing
 
 - `supabase/tests.sql`: paste into the Supabase SQL Editor and run. It ends with an error on purpose
-  (that's how it undoes its changes); the first line should read "GameOn tests: 52 passed, 0 failed."
+  (that's how it undoes its changes); the first line should read "GameOn tests: 54 passed, 0 failed."
 - `npm run lint` checks the code.
 
 ## Demo tips
@@ -140,6 +140,8 @@ supabase/
 - A new account has no history: on the History page, **Add sample history** copies the sample player
   Sam's past games onto your account.
 - **Reset demo data** in the footer puts the sample games back for everyone and keeps games students posted.
+- The sample game **Quick pickup run** always starts about 10 minutes after the data loads (or after
+  Reset demo data), so check-in and leaving late can be shown live. Reset just before presenting.
 
 ## Credits
 

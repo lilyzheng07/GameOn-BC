@@ -28,23 +28,23 @@ export default function JoinPanel({ game, onNavigate }) {
 
   let explanation;
   if (status.key === "cancelled") {
-    explanation = `This game didn't reach its minimum of ${game.minPlayers} by ${deadline}, so it was cancelled automatically and everyone was told. Try another game or host one at a time that suits you.`;
+    explanation = `This game didn't reach its minimum of ${game.minPlayers} by ${deadline}, so it was cancelled automatically. Try another game or host one at a time that suits you.`;
   } else if (status.key === "started" || status.key === "ended") {
     explanation = "This game has already started, so joining and leaving are closed.";
   } else if (isFull(game)) {
-    explanation = "This game is full. Join the waitlist and you'll get the next free spot automatically.";
+    explanation = "This game is full. Join the waitlist: if a spot opens, it's yours automatically, and the game chat says so.";
   } else if (isConfirmed(game)) {
-    explanation = `Confirmed: it has reached its minimum of ${game.minPlayers}. You'll be told straight away if anything changes.`;
+    explanation = `Confirmed: it has reached its minimum of ${game.minPlayers}. Any changes show here and in the game chat.`;
   } else {
-    explanation = `Needs ${playersNeeded(game)} more by ${deadline}. If not, it's cancelled automatically and everyone is told, so nobody walks to an empty court.`;
+    explanation = `Needs ${playersNeeded(game)} more by ${deadline}. If not, it's cancelled automatically and shows as Cancelled here, so nobody walks to an empty court.`;
   }
 
   const handleJoin = () => {
     joinGame(game.id);
     const stillNeeded = playersNeeded(game) - 1;
     notify(stillNeeded > 0
-      ? `You're in! It needs ${stillNeeded} more to go ahead. We'll let you know either way.`
-      : "You're in! The game is confirmed. Reminder 1 hour before.");
+      ? `You're in! It needs ${stillNeeded} more to go ahead. My games and the game chat keep you posted.`
+      : "You're in! The game is confirmed. Add it to your calendar for a reminder 1 hour before.");
   };
 
   // Every game has its own URL (#/game/<id>), so this link opens it directly
@@ -64,7 +64,9 @@ export default function JoinPanel({ game, onNavigate }) {
     setReason(null);
     notify(game.waitlistIds.length > 0
       ? "Spot released and passed to the next person on the waitlist."
-      : "Spot released. The group has been told, no awkward messages needed.");
+      : isLateDrop(game, now)
+        ? "Spot released. The game chat has been told, no awkward messages needed."
+        : "Spot released. The sign-up sheet shows it straight away, no awkward messages needed.");
   };
   const handleLeave = () => (isLateDrop(game, now) ? setLeaving(true) : leave(null));
 
@@ -127,7 +129,7 @@ export default function JoinPanel({ game, onNavigate }) {
           {checkInButton || <button className="btn btn-block btn-done" disabled>You're hosting</button>}
           <button
             className="btn btn-block btn-ghost danger"
-            onClick={() => { cancelGame(game.id); notify("Game cancelled. Everyone who joined has been told."); onNavigate("find"); }}
+            onClick={() => { cancelGame(game.id); notify("Game cancelled. It's gone from everyone's list."); onNavigate("find"); }}
           >
             Cancel game
           </button>
@@ -145,7 +147,7 @@ export default function JoinPanel({ game, onNavigate }) {
           </button>
         </>
       ) : isFull(game) ? (
-        <button className="btn btn-block btn-primary" onClick={() => { joinWaitlist(game.id); notify("You're on the waitlist. We'll add you if a spot opens."); }}>
+        <button className="btn btn-block btn-primary" onClick={() => { joinWaitlist(game.id); notify("You're on the waitlist. If a spot opens, it's yours automatically."); }}>
           Join waitlist
         </button>
       ) : (

@@ -27,7 +27,8 @@ games, signups, messages, checkins, drops = [], [], [], [], []
 for g in data["games"]:
     start = (
         f"public.sample_start({num(g.get('dayOffset', 0))}, {q(g['time'])}, "
-        f"{num(g.get('weekday'))}, {num(g.get('startsInMinutes'))}, {num(g.get('daysAgo'))})"
+        f"{num(g.get('weekday'))}, {num(g.get('startsInMinutes'))}, {num(g.get('daysAgo'))}, "
+        f"{num(g.get('demoStartsInMinutes'))})"
     )
     games.append(
         f"({q(uid(g['id']))}, {q(g['sportId'])}, {q(g['title'])}, {q(g['locationId'])}, {start}, "
@@ -55,8 +56,10 @@ sql = f"""-- GameOn @ BC: sample data
 -- Run after schema.sql. Running it again puts the sample games back to how they started.
 
 -- When a sample game happens, worked out from today in Boston, the same way the app does it
+drop function if exists public.sample_start(integer, time, integer, integer, integer);
 create or replace function public.sample_start(
-  p_day_offset integer, p_time time, p_weekday integer, p_soon_mins integer, p_days_ago integer
+  p_day_offset integer, p_time time, p_weekday integer, p_soon_mins integer, p_days_ago integer,
+  p_exact_mins integer default null
 )
 returns timestamptz
 language plpgsql stable
@@ -68,6 +71,11 @@ declare
   v_start timestamptz;
   v_days  integer;
 begin
+  -- The demo game: always this many minutes after the data is (re)loaded, so
+  -- check-in can be shown. Press Reset demo data before presenting.
+  if p_exact_mins is not null then
+    return now() + make_interval(mins => p_exact_mins);
+  end if;
   -- Past games, for the history page
   if p_days_ago is not null then
     return (v_today - p_days_ago + p_time) at time zone tz_name;

@@ -327,6 +327,10 @@ begin
   if v_next is not null then
     update signups set status = 'going', created_at = clock_timestamp()
     where game_id = p_game and profile_id = v_next;
+    -- Tell them (and the game) in the chat; it also shows in their My games
+    insert into messages (game_id, profile_id, kind, body)
+    select p_game, v_next, 'system', split_part(name, ' ', 1) || ' got a spot from the waitlist.'
+    from profiles where id = v_next;
   end if;
 end;
 $$;

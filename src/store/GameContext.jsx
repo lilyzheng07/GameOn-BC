@@ -3,7 +3,7 @@ import initialStore from "../data/initialStore.json";
 import { supabase } from "../lib/supabase";
 import { firstName, hydrateGames, isLateDrop } from "./gameUtils";
 import { call, fetchAll, hostArgs, subscribe } from "./remote";
-import { clearSavedGames, loadGames, saveGames } from "./storage";
+import { clearDemoGames, clearSavedGames, loadDemoGames, loadGames, saveDemoGames, saveGames } from "./storage";
 
 /*
   The single source of truth for the app.
@@ -105,17 +105,24 @@ function reducer(state, action) {
   }
 }
 
-export function GameProvider({ children }) {
+export function GameProvider({ children, mode = "live" }) {
+  const online = mode === "live" && ONLINE;
   // Offline: start from what this browser saved last time, else from the sample data.
   // Online: start empty and load from the database.
   const [state, dispatch] = useReducer(reducer, null, () => ({
-    games: ONLINE ? [] : loadGames() ?? hydrateGames(initialStore.games),
+    games: online
+      ? []
+      : mode === "demo"
+        ? loadDemoGames() ?? hydrateGames(initialStore.games)
+        : loadGames() ?? hydrateGames(initialStore.games),
   }));
 
   // Offline: save after every change
   useEffect(() => {
-    if (!ONLINE) saveGames(state.games);
-  }, [state.games]);
+    if (online) return;
+    if (mode === "demo") saveDemoGames(state.games);
+    else saveGames(state.games);
+  }, [mode, online, state.games]);
 
   // A clock that ticks every 30 s, so countdowns, "Starting soon" and
   // games that have already started update without a refresh
@@ -136,7 +143,7 @@ export function GameProvider({ children }) {
   // ---- Online only -------------------------------------------------------
 
   const [remoteUsers, setRemoteUsers] = useState({});
-  const [loadState, setLoadState] = useState(ONLINE ? "loading" : "ready"); // loading | ready | error
+  const [loadState, setLoadState] = useState(online ? "loading" : "ready"); // loading | ready | error
   const [session, setSession] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -159,7 +166,7 @@ export function GameProvider({ children }) {
   // A link that's expired or already used comes back with an error: say so,
   // and clear it from the address so a refresh doesn't show it again.
   useEffect(() => {
-    if (!ONLINE) return;
+    if (!online) return;
     const linkError = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("error_code")
       || new URLSearchParams(window.location.search).get("error_code");
     if (linkError) window.history.replaceState(null, "", window.location.pathname + "#/");
@@ -173,12 +180,12 @@ export function GameProvider({ children }) {
     });
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => data.subscription.unsubscribe();
-  }, [notify]);
+  }, [online, notify]);
 
   // Load once, then again whenever anyone changes something (a short pause
   // groups the several changes one action makes into one reload)
   useEffect(() => {
-    if (!ONLINE) return;
+    if (!online) return;
     let timer;
     const reload = () => {
       clearTimeout(timer);
@@ -190,18 +197,18 @@ export function GameProvider({ children }) {
       clearTimeout(timer);
       unsubscribe();
     };
-  }, [load]);
+  }, [load, online]);
 
   // ---- Who you are -------------------------------------------------------
 
-  const users = ONLINE ? remoteUsers : SAMPLE_USERS;
-  const profile = ONLINE
+  const users = online ? remoteUsers : SAMPLE_USERS;
+  const profile = online
     ? (session && Object.values(remoteUsers).find(u => u.userId === session.user.id)) || null
     : SAMPLE_USERS[initialStore.currentUserId];
   const currentUser = profile ?? GUEST;
   const signedIn = Boolean(profile);
   // Signed in with email but hasn't told us their name yet
-  const needsProfile = ONLINE && Boolean(session) && !profile && loadState === "ready";
+  const needsProfile = online && Boolean(session) && !profile && loadState === "ready";
   const me = currentUser.id;
 
   // Show the change at once; online, also send it to the database. If the
@@ -212,13 +219,13 @@ export function GameProvider({ children }) {
       return false;
     }
     if (change) dispatch(change);
-    if (ONLINE) {
+    if (online) {
       call(fn, args)
         .catch(error => notify(error.message))
         .finally(load);
     }
     return true;
-  }, [signedIn, notify, load]);
+  }, [online, signedIn, notify, load]);
 
   const actions = useMemo(() => ({
     joinGame: gameId => act({ type: "JOIN", gameId, userId: me }, "join_game", { p_game: gameId }),
@@ -239,24 +246,25 @@ export function GameProvider({ children }) {
     // Back to the original sample games (used before each usability test).
     // Online, games students posted are kept.
     resetDemo: () => {
-      if (ONLINE) return act(null, "reset_demo", {});
-      clearSavedGames();
+      if (online) return act(null, "reset_demo", {});
+      if (mode === "demo") clearDemoGames();
+      else clearSavedGames();
       dispatch({ type: "RESET" });
       return true;
     },
     // Online demo: copy the sample player's past games to your account, so
     // the history page has something to show
     addSampleHistory: () => {
-      if (!ONLINE || !signedIn) return;
+      if (!online || !signedIn) return;
       call("demo_add_history", {})
         .then(added => notify(added > 0 ? `Added ${added} past games to your history.` : "Your history already has the sample games."))
         .catch(error => notify(error.message))
         .finally(load);
     },
-  }), [act, me, currentUser.name, users, signedIn, notify, load]);
+  }), [act, me, currentUser.name, users, signedIn, notify, load, mode, online]);
 
   const auth = useMemo(() => ({
-    online: ONLINE,
+    online,
     signedIn,
     email: session?.user?.email ?? null,
     needsProfile,
@@ -280,7 +288,7 @@ export function GameProvider({ children }) {
       setAuthOpen(false);
       setPlayerId(null);
     },
-  }), [signedIn, session, needsProfile, authOpen, editing, load]);
+  }), [online, signedIn, session, needsProfile, authOpen, editing, load]);
 
   const value = useMemo(() => ({
     games: state.games,
@@ -302,7 +310,9 @@ export function GameProvider({ children }) {
     toast,
     notify,
     now,
-  }), [state.games, users, currentUser, actions, auth, playerId, loadState, load, toast, notify, now]);
+    mode,
+    isDemo: mode === "demo",
+  }), [state.games, users, currentUser, actions, auth, playerId, loadState, load, toast, notify, now, mode]);
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

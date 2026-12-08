@@ -156,12 +156,24 @@ export function GameProvider({ children }) {
   }, []);
 
   // Who is signed in. Opening the email link signs you in on this page.
+  // A link that's expired or already used comes back with an error: say so,
+  // and clear it from the address so a refresh doesn't show it again.
   useEffect(() => {
     if (!ONLINE) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const linkError = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("error_code")
+      || new URLSearchParams(window.location.search).get("error_code");
+    if (linkError) window.history.replaceState(null, "", window.location.pathname + "#/");
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      if (linkError) {
+        notify(linkError === "otp_expired"
+          ? "That sign-in link has expired or was already used. Send yourself a new one."
+          : "That sign-in link didn't work. Send yourself a new one.");
+      }
+    });
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => data.subscription.unsubscribe();
-  }, []);
+  }, [notify]);
 
   // Load once, then again whenever anyone changes something (a short pause
   // groups the several changes one action makes into one reload)
@@ -254,12 +266,11 @@ export function GameProvider({ children }) {
     // Change your name, year or where you're from
     editProfile: () => { setEditing(true); setAuthOpen(true); },
     close: () => { setAuthOpen(false); setEditing(false); },
-    // Emails a sign-in link (and a 6-digit code, if the email template shows it)
+    // Emails a sign-in link that brings you back to this page, signed in
     sendLink: email => supabase.auth.signInWithOtp({
       email,
       options: { emailRedirectTo: window.location.origin + window.location.pathname },
     }),
-    verifyCode: (email, token) => supabase.auth.verifyOtp({ email, token, type: "email" }),
     saveProfile: async ({ name, year, exchange, home }) => {
       await call("save_my_profile", { p_name: name, p_year: year, p_exchange: exchange, p_home: home });
       await load();

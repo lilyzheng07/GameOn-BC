@@ -15,7 +15,9 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 export const supabase = url && key
   ? createClient(url, key, {
-      // "pkce": the sign-in link comes back as ?code=..., which leaves our #/ routes alone
-      auth: { flowType: "pkce" },
+      // "implicit": the sign-in link carries the session itself, so it works in whichever
+      // browser opens the email (Gmail on a laptop, the Outlook app's own browser...).
+      // The library reads it from the address and clears it; our #/ routes then show Home.
+      auth: { flowType: "implicit" },
     })
   : null;

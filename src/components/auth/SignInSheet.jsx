@@ -7,7 +7,7 @@ const isBcEmail = email => /^[^\s@]+@bc\.edu$/i.test(email.trim());
 /*
   Signing in, online mode only. Three steps in one panel:
   1. Your BC email -> we email a sign-in link (no passwords to remember)
-  2. Check your email (or type the 6-digit code, if the email has one)
+  2. Check your email: the link brings you back here, signed in
   3. First time only: your name, year and where you're from, which is what
      other players see on the sign-up sheet
   The same form edits your profile later (Edit, in your player pop-up).
@@ -16,7 +16,6 @@ export default function SignInSheet() {
   const { auth, currentUser } = useGames();
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState(null);
-  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -60,14 +59,6 @@ export default function SignInSheet() {
     });
   };
 
-  const verify = e => {
-    e.preventDefault();
-    run(async () => {
-      const { error: codeError } = await auth.verifyCode(sentTo, code.trim());
-      if (codeError) throw new Error("That code didn't work. Check it, or use the link in the email.");
-    });
-  };
-
   return (
     <>
       <div className="auth-backdrop" onClick={step === "profile" && !editing ? undefined : auth.close} />
@@ -96,24 +87,14 @@ export default function SignInSheet() {
         )}
 
         {step === "check" && (
-          <form onSubmit={verify} className="auth-form">
+          <div className="auth-form">
             <h2 id="auth-title">Check your <span>email</span></h2>
-            <p>We sent an email to <strong>{sentTo}</strong>. Click the link in it on this device and you'll come straight back here, signed in. The first time, the email asks you to confirm your address: that link signs you in too.</p>
-            <div className="host-field">
-              <label htmlFor="auth-code">If the email shows a 6-digit code, you can type it here instead</label>
-              <input
-                id="auth-code" inputMode="numeric" autoComplete="one-time-code"
-                value={code} onChange={e => { setCode(e.target.value); setError(""); }}
-              />
-            </div>
-            {error && <p className="field-error" role="alert">{error}</p>}
-            <button className="btn btn-primary btn-block" disabled={busy || code.trim().length < 6}>
-              {busy ? "Checking…" : "Sign in with code"}
-            </button>
-            <button type="button" className="link-button" onClick={() => { setSentTo(null); setCode(""); }}>
+            <p>We sent a sign-in link to <strong>{sentTo}</strong>. Open it on the device you want to use GameOn on, and you'll arrive signed in.</p>
+            <p className="muted small">The first time, the email asks you to confirm your address. That link signs you in too.</p>
+            <button type="button" className="link-button" onClick={() => setSentTo(null)}>
               Use a different email
             </button>
-          </form>
+          </div>
         )}
 
         {step === "profile" && (

@@ -808,3 +808,54 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
   .home-pick .home-pick-name { grid-area: name; }
   .home-pick .sched-go { grid-area: go; }
 }
+
+/* ---------- Demo tour (demo version only) ---------- */
+/* The corner button: says it's demo mode, and starts the tour */
+.tour-button {
+  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 30;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem;
+  padding: 0.6rem 1rem 0.65rem; border: 0; border-radius: 14px;
+  background: var(--stripes), var(--maroon-deep); color: #fff; text-align: left;
+  box-shadow: var(--shadow-lift); cursor: pointer;
+}
+.tour-button[hidden] { display: none; }
+/* Keep the footer's Reset link clear of the corner button */
+body:has(.tour-button) .footer-wrap { padding-bottom: 4.5rem; }
+.tour-button:hover { background: var(--stripes), var(--maroon); }
+.tour-button:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 3px; }
+.tour-button-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-light); }
+.tour-button-action { font-weight: 700; font-size: 0.95rem; }
+
+.tour-layer { position: fixed; inset: 0; z-index: 50; }
+.tour-shade { position: absolute; inset: 0; background: rgba(36, 27, 30, 0.55); }
+/* The highlight: a clear window cut into the shade by one huge shadow */
+.tour-spot {
+  position: fixed; border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 3px var(--gold-light), 0 0 0 9999px rgba(36, 27, 30, 0.55);
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+.tour-card {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(380px, calc(100vw - 2rem)); padding: 1.25rem 1.25rem 1rem;
+  background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-lift);
+  border-top: 6px solid var(--maroon);
+}
+.tour-card:focus { outline: none; }
+.tour-count { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--maroon); }
+.tour-title { margin: 0.3rem 0 0.4rem; font-family: var(--display); font-weight: 800; font-size: 1.75rem; line-height: 1; color: var(--ink); }
+.tour-body { margin: 0; color: var(--ink); line-height: 1.45; }
+.tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; }
+.tour-nav { display: flex; gap: 0.5rem; }
+.tour-nav .btn { padding-left: 1rem; padding-right: 1rem; }
+
+/* Phones: the button sits above the tab bar, the card at the bottom of the screen */
+@media (max-width: 820px) {
+  .tour-button { right: 0.75rem; bottom: calc(62px + env(safe-area-inset-bottom) + 0.75rem); }
+}
+@media (max-width: 560px) {
+  .tour-card {
+    top: auto; left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    transform: none; width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }

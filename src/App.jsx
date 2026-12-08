@@ -12,6 +12,7 @@ import MyGames from "./components/mine/MyGames";
 import History from "./components/history/History";
 import SignInSheet from "./components/auth/SignInSheet";
 import PlayerSheet from "./components/players/PlayerSheet";
+import Tour from "./components/tour/Tour";
 
 export default function App() {
   // The URL decides which screen shows (see useHashRoute.js)
@@ -37,6 +38,7 @@ export default function App() {
       <Toast />
       <SignInSheet />
       <PlayerSheet onNavigate={navigate} onOpenGame={openGame} />
+      <Tour />
     </GameProvider>
   );
 }

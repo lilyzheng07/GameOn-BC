@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { GameProvider, useGames } from "./store/GameContext";
-import { useHashRoute } from "./store/useHashRoute";
+import { isDemoPath, useHashRoute } from "./store/useHashRoute";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import Toast from "./components/common/Toast";
@@ -14,8 +14,11 @@ import SignInSheet from "./components/auth/SignInSheet";
 import PlayerSheet from "./components/players/PlayerSheet";
 
 export default function App() {
-  // The URL decides which screen shows (see useHashRoute.js)
-  const { route, go, back } = useHashRoute();
+  // Select demo mode from the pathname before mounting the provider. This is
+  // intentionally above GameProvider so auth, database loading, and realtime
+  // subscriptions never start for a /demo URL.
+  const isDemo = isDemoPath();
+  const { route, go, back } = useHashRoute(isDemo);
 
   const navigate = page => go(page);
   const openGame = gameId => go("detail", gameId);
@@ -28,7 +31,7 @@ export default function App() {
   }, [route]);
 
   return (
-    <GameProvider>
+    <GameProvider mode={isDemo ? "demo" : "live"}>
       <Header page={route.page} onNavigate={navigate} />
 
       <Screens route={route} openGame={openGame} openChat={openChat} navigate={navigate} back={back} />
